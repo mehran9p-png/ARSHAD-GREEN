@@ -265,7 +265,7 @@ body[data-page=test] .option::after{content:none}
 :is(.financeGuide,.studyGuide) .compareBox{padding:0;overflow:hidden;border:1px solid var(--line)}
 :is(.financeGuide,.studyGuide) table{width:100%;table-layout:fixed;border-collapse:collapse;line-height:1.9;font-size:.92em}
 :is(.financeGuide,.studyGuide) :is(th,td){padding:10px 8px;text-align:start;border-bottom:1px solid var(--line);white-space:normal;vertical-align:top}
-:is(.financeGuide,.studyGuide) thead{background:#6041d8;color:white}
+:is(.financeGuide,.studyGuide) thead{background:#066961;color:white}
 :is(.financeGuide,.studyGuide) tbody th{color:var(--green)}
 :is(.financeGuide,.studyGuide) tbody tr:nth-child(odd){background:var(--card)}
 :is(.financeGuide,.studyGuide) th:first-child{width:31%}
