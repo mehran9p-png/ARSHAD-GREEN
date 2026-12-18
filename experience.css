@@ -243,9 +243,11 @@ body[data-page=test] .option::after{content:none}
 :is(.financeGuide,.studyGuide) .guideLink{width:100%;text-align:right;justify-content:start;padding:6px 10px;color:var(--ink);border-radius:10px;transition:background .18s}
 :is(.financeGuide,.studyGuide) .guideLink:hover,:is(.financeGuide,.studyGuide) .guideLink:focus-visible{background:var(--soft);color:var(--accent)}
 :is(.financeGuide,.studyGuide) .unitQuestions{max-height:none;overflow:visible}
-:is(.financeGuide,.studyGuide) figure{margin:24px auto 0;max-width:600px}
-:is(.financeGuide,.studyGuide) img{width:100%;height:auto;display:block;border-radius:16px;border:1px solid var(--line)}
-:is(.financeGuide,.studyGuide) figcaption{font-size:.88em;color:var(--muted);margin-top:8px}
+:is(.financeGuide,.studyGuide) figure{margin:22px auto 0;max-width:640px}
+:is(.financeGuide,.studyGuide) figure.inlineFig{margin:22px auto}
+:is(.financeGuide,.studyGuide) img{width:100%;height:auto;display:block;border-radius:16px;border:1px solid var(--line);background:#f8f7ff}
+.dark :is(.financeGuide,.studyGuide) figure img{filter:brightness(.93) contrast(1.03)}
+:is(.financeGuide,.studyGuide) figcaption{font-size:.88em;color:var(--muted);margin-top:8px;line-height:1.8}
 :is(.financeGuide,.studyGuide) .relation,:is(.financeGuide,.studyGuide) .snare,:is(.financeGuide,.studyGuide) #guide5{margin:16px 0;padding:16px;border-radius:16px;background:var(--soft)}
 :is(.financeGuide,.studyGuide) .relation>div{color:var(--accent);font:600 1.06em/1.9 Arial,sans-serif;overflow-wrap:anywhere;white-space:normal;text-align:center;unicode-bidi:isolate}
 :is(.financeGuide,.studyGuide) .snare{background:var(--bg);border-inline-start:4px solid #d5a039}
@@ -258,61 +260,61 @@ body[data-page=test] .option::after{content:none}
 @media(max-width:790px){:is(.financeGuide,.studyGuide) aside{position:static;max-height:none}:is(.financeGuide,.studyGuide) .guideNav{display:none}:is(.financeGuide,.studyGuide) .miniGuide{display:block;background:var(--soft);color:var(--accent);padding:10px;border-radius:12px;margin-bottom:20px}:is(.financeGuide,.studyGuide) .relation{padding:10px}:is(.financeGuide,.studyGuide) .relation>div{font-size:15px}:is(.financeGuide,.studyGuide) .unitQuestions{max-height:44vh;overflow:auto}}
 :is(.financeGuide,.studyGuide) .oldDeck{margin-top:15px;color:var(--green)}:is(.financeGuide,.studyGuide) .oldDeck .recall{color:var(--ink)}:is(.financeGuide,.studyGuide) .relation sub{font-size:.76em}
 
-.studyGuide .unitBody{overflow-wrap:anywhere}
-.studyGuide .sample{font:1.02em/1.85 Arial,sans-serif;background:var(--soft);border-radius:12px;padding:12px 16px;text-align:left}
-.studyGuide .compareBox{padding:0;overflow:hidden;border:1px solid var(--line)}
-.studyGuide table{width:100%;table-layout:fixed;border-collapse:collapse;line-height:1.9;font-size:.92em}
-.studyGuide :is(th,td){padding:10px 8px;text-align:start;border-bottom:1px solid var(--line);white-space:normal;vertical-align:top}
-.studyGuide thead{background:#6041d8;color:white}
-.studyGuide tbody th{color:var(--green)}
-.studyGuide tbody tr:nth-child(odd){background:var(--card)}
-.studyGuide th:first-child{width:31%}
-.studyGuide th:nth-child(2){width:28%}
-.studyGuide .selfCheck{margin:12px 0;background:var(--soft);padding:8px 16px;border-radius:14px}
-.studyGuide .selfCheck[open] summary{color:var(--green)}
-@media(prefers-reduced-motion:no-preference){.selfCheck[open] p{animation:cardIn 220ms var(--glide)}}
-@media(max-width:440px){.studyGuide :is(th,td){padding:8px 5px;font-size:13px}}
+:is(.financeGuide,.studyGuide) .unitBody{overflow-wrap:anywhere}
+:is(.financeGuide,.studyGuide) .sample{font:1.02em/1.85 Arial,sans-serif;background:var(--soft);border-radius:12px;padding:12px 16px;text-align:left}
+:is(.financeGuide,.studyGuide) .compareBox{padding:0;overflow:hidden;border:1px solid var(--line)}
+:is(.financeGuide,.studyGuide) table{width:100%;table-layout:fixed;border-collapse:collapse;line-height:1.9;font-size:.92em}
+:is(.financeGuide,.studyGuide) :is(th,td){padding:10px 8px;text-align:start;border-bottom:1px solid var(--line);white-space:normal;vertical-align:top}
+:is(.financeGuide,.studyGuide) thead{background:#6041d8;color:white}
+:is(.financeGuide,.studyGuide) tbody th{color:var(--green)}
+:is(.financeGuide,.studyGuide) tbody tr:nth-child(odd){background:var(--card)}
+:is(.financeGuide,.studyGuide) th:first-child{width:31%}
+:is(.financeGuide,.studyGuide) th:nth-child(2){width:28%}
+:is(.financeGuide,.studyGuide) .selfCheck{margin:12px 0;background:var(--soft);padding:8px 16px;border-radius:14px}
+:is(.financeGuide,.studyGuide) .selfCheck[open] summary{color:var(--green)}
+@media(prefers-reduced-motion:no-preference){:is(.financeGuide,.studyGuide) .selfCheck[open] p{animation:cardIn 220ms var(--glide)}}
+@media(max-width:440px){:is(.financeGuide,.studyGuide) :is(th,td){padding:8px 5px;font-size:13px}}
 
 /* Course navigation, annotated tables and retrieval practice */
 .courseNav.card{margin:12px auto 20px;display:grid;gap:12px}
 .courseNav .chip{white-space:normal;text-align:start;line-height:1.7;min-height:40px}
-.studyGuide :is(.studyTable,.stepList,.wordDeck,h3,h4){scroll-margin-top:105px}
-.studyGuide h4{color:var(--accent);margin:22px 0 6px;font-size:1em}
-.studyGuide strong,.studyGuide li::marker{color:var(--accent)}
-.studyGuide :is(p,li,td,th,summary,bdi,h3,h4,.relation div){overflow-wrap:anywhere}
-.studyGuide .studyList{padding-inline-start:1.4em}
-.studyGuide .studyList li+li{margin-top:.6em}
-.studyGuide .studyTable{margin:20px 0;border:1px solid var(--line);border-radius:16px;overflow:hidden;padding:0}
+:is(.financeGuide,.studyGuide) :is(.studyTable,.stepList,.wordDeck,h3,h4){scroll-margin-top:105px}
+:is(.financeGuide,.studyGuide) h4{color:var(--accent);margin:22px 0 6px;font-size:1em}
+:is(.financeGuide,.studyGuide) strong,:is(.financeGuide,.studyGuide) li::marker{color:var(--accent)}
+:is(.financeGuide,.studyGuide) :is(p,li,td,th,summary,bdi,h3,h4,.relation div){overflow-wrap:anywhere}
+:is(.financeGuide,.studyGuide) .studyList{padding-inline-start:1.4em}
+:is(.financeGuide,.studyGuide) .studyList li+li{margin-top:.6em}
+:is(.financeGuide,.studyGuide) .studyTable{margin:20px 0;border:1px solid var(--line);border-radius:16px;overflow:hidden;padding:0}
 .studyTable>.row,.wordDeck{padding:12px 14px;background:var(--soft)}
-.studyGuide .studyTable th:nth-child(n){width:auto}
-.studyGuide .studyTable td{direction:rtl;text-align:right}
-.studyGuide .studyTable td:dir(ltr){direction:ltr;text-align:left}
-.studyGuide .typeJ th:first-child{width:50%}
-.studyGuide .typeJ td:nth-child(n+2){text-align:center;font-variant-numeric:tabular-nums}
-.studyGuide .typeJ :is(td,th):nth-child(2),.studyGuide .typeT :is(td,th):first-child{background:#13896713}
-.studyGuide .typeJ th:nth-child(2),.studyGuide .typeT th:first-child{background:#116b5b}
-.studyGuide .typeT table{direction:rtl}
-.studyGuide .typeT th{text-align:center;border-bottom:3px solid var(--ink)}
-.studyGuide .typeT td:first-child{border-left:3px solid var(--ink)}
-.studyGuide .wordDeck details{padding:10px 14px;background:var(--card);border-radius:12px;margin-bottom:8px}
-.studyGuide :is(.stepList,.tryIt){padding:12px 16px;border-radius:14px;margin:16px 0;background:var(--bg);border:1px solid var(--line)}
-.studyGuide .tryIt{border-inline-start:4px solid #d39a29}
-.studyGuide .tryIt summary span{display:block;font-weight:500}
-.studyGuide .tryIt small{color:var(--green)}
-.studyGuide .tryIt[open] small{display:none}
-.studyGuide .tryIt[open] p{padding-top:10px;border-top:1px solid var(--line)}
-.studyGuide .localMath div,.studyGuide bdi{font-family:Georgia,'DejaVu Sans',sans-serif;unicode-bidi:isolate}
-.studyGuide [hidden]{display:none!important}
+:is(.financeGuide,.studyGuide) .studyTable th:nth-child(n){width:auto}
+:is(.financeGuide,.studyGuide) .studyTable td{direction:rtl;text-align:right}
+:is(.financeGuide,.studyGuide) .studyTable td:dir(ltr){direction:ltr;text-align:left}
+:is(.financeGuide,.studyGuide) .typeJ th:first-child{width:50%}
+:is(.financeGuide,.studyGuide) .typeJ td:nth-child(n+2){text-align:center;font-variant-numeric:tabular-nums}
+:is(.financeGuide,.studyGuide) .typeJ :is(td,th):nth-child(2),:is(.financeGuide,.studyGuide) .typeT :is(td,th):first-child{background:#13896713}
+:is(.financeGuide,.studyGuide) .typeJ th:nth-child(2),:is(.financeGuide,.studyGuide) .typeT th:first-child{background:#116b5b}
+:is(.financeGuide,.studyGuide) .typeT table{direction:rtl}
+:is(.financeGuide,.studyGuide) .typeT th{text-align:center;border-bottom:3px solid var(--ink)}
+:is(.financeGuide,.studyGuide) .typeT td:first-child{border-left:3px solid var(--ink)}
+:is(.financeGuide,.studyGuide) .wordDeck details{padding:10px 14px;background:var(--card);border-radius:12px;margin-bottom:8px}
+:is(.financeGuide,.studyGuide) :is(.stepList,.tryIt){padding:12px 16px;border-radius:14px;margin:16px 0;background:var(--bg);border:1px solid var(--line)}
+:is(.financeGuide,.studyGuide) .tryIt{border-inline-start:4px solid #d39a29}
+:is(.financeGuide,.studyGuide) .tryIt summary span{display:block;font-weight:500}
+:is(.financeGuide,.studyGuide) .tryIt small{color:var(--green)}
+:is(.financeGuide,.studyGuide) .tryIt[open] small{display:none}
+:is(.financeGuide,.studyGuide) .tryIt[open] p{padding-top:10px;border-top:1px solid var(--line)}
+:is(.financeGuide,.studyGuide) .localMath div,:is(.financeGuide,.studyGuide) bdi{font-family:Georgia,'DejaVu Sans',sans-serif;unicode-bidi:isolate}
+:is(.financeGuide,.studyGuide) [hidden]{display:none!important}
 @media(max-width:650px){
  .courseNav.card{padding:13px}
  .courseNav .chip{font-size:13px;padding:6px 10px}
- .studyGuide .multi :is(table,tbody,tr,td){display:block;width:100%}
- .studyGuide .multi thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
- .studyGuide .multi td{font-size:14px;padding:8px 12px}
- .studyGuide .multi td:before{content:attr(data-col);display:block;font:12px vaz;color:var(--muted);text-align:right;direction:rtl}
- .studyGuide .multi td:first-child{background:var(--soft);color:var(--accent);font-weight:700}
- .studyGuide .multi tr+tr{border-top:2px solid var(--line)}
+ :is(.financeGuide,.studyGuide) .multi :is(table,tbody,tr,td){display:block;width:100%}
+ :is(.financeGuide,.studyGuide) .multi thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ :is(.financeGuide,.studyGuide) .multi td{font-size:14px;padding:8px 12px}
+ :is(.financeGuide,.studyGuide) .multi td:before{content:attr(data-col);display:block;font:12px vaz;color:var(--muted);text-align:right;direction:rtl}
+ :is(.financeGuide,.studyGuide) .multi td:first-child{background:var(--soft);color:var(--accent);font-weight:700}
+ :is(.financeGuide,.studyGuide) .multi tr+tr{border-top:2px solid var(--line)}
 }
-.studyGuide .deepRead{padding:10px 14px;border-inline-start:3px solid var(--line);color:var(--accent);margin-block:10px}
-.studyGuide .recurring{margin-bottom:24px}
-.studyGuide .recurring button{white-space:normal;overflow-wrap:anywhere;text-align:start}
+:is(.financeGuide,.studyGuide) .deepRead{padding:10px 14px;border-inline-start:3px solid var(--line);color:var(--accent);margin-block:10px}
+:is(.financeGuide,.studyGuide) .recurring{margin-bottom:24px}
+:is(.financeGuide,.studyGuide) .recurring button{white-space:normal;overflow-wrap:anywhere;text-align:start}

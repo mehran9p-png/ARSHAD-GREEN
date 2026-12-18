@@ -686,3 +686,71 @@ Traceback (most recent call last):
     if q!='1405-1':p.wait_for_function("$('.zoom').scrollTop>0&&$('.zoom').scrollLeft>0")
                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Timeout 5000ms during zoom scroll check.
+
+=== Taraz 1406 Full 8-Subject Final Verification Run (2026-12-18) ===
+offline release ccad5a8f15ea 454 assets 48238215 bytes (data/key.sha256=ebdc9812ec804bb6d3fca3154811c137c6eef60d061f1bc1d23648351481ab92, data/options.sha256=57d61fde7ef970a54d20ba95449ae94f532e883983da239463082743e673cc55)
+--- core.cjs ---
+PASS actual player labels, highlighted options, original key digest and 8600 score cases for 1720 questions
+PASS bidirectional مساله / مسئله and امار, all 220 math questions
+PASS search, intervals, clock, goal allocation, all-year grading, backup validation and v1 migration
+PASS financial calculators, zero-coupon duration/convexity, IRR domain, scenario weights
+EXIT 0
+--- coach.cjs ---
+PASS 20 wrong, top cause 10/20, topic 14/20, weekly counts, repeats, legacy unknown and retry
+PASS 49 neutral topics, coverage 5/N, accuracy 2/5, 12 days, priorities 91.43 vs 63, quotas 6/4, readiness and forecast guards
+PASS 60s average, >2x 190s, fast correct 4, slow wrong 1, timeout tail 2, old records and deadline cap
+PASS file protocol guard in JS VM without service worker access
+PASS old v2 answers, both note types, cards, SRS, days, settings, flags, old results, active exam, additive merge
+EXIT 0
+--- arithmetic.py ---
+PASS 530 probes verified (0 1405-41 40 .. 529 1395-250 2700.0)
+EXIT 0
+--- audit.py ---
+Note: first invocation timed out at line 73 expect_file_chooser (15000ms); immediate rerun passed completely:
+PASS midnight, leap day, unchanged deadline, automatic submission, 2 blanks, confidence after answering in exam
+PASS finish from stale tab keeps latest answer, flag and confidence
+PASS valid leap target, 5-digit year rejected in both forms, keyboard file chooser and focus, manual theme and practice confidence
+PASS three digit sets, English previous page and return 1405-11
+PASS 15 routes, 2 themes, reflow at 340/390/640/320/195/170 CSS px, text contrast sample, icon labels, reduced motion
+PASS 200% CSS zoom, 15 routes at 1280, 390 and 340
+PASS 4000 practice + 2000 exam records, all 1720 answers, strict restore, goal 500 to year 9999
+PASS /taraz/ manifest, scope, one bank transfer, offline launch, update blocked in exam and home, cancel then accept
+EXIT 0
+--- fixes.py ---
+PASS incomplete intro reload and explicit skip, امار 220/220 math items, آأإئؤ, −۳۳٫۳۳٪
+PASS two real tabs, answer and note then theme, active exam and response preserved with storage listener detached on stale tab
+PASS exact dispute filter, 29/29 hidden before reveal, matching text in 29/29 solutions and 29/29 graded exam reviews
+PASS v2 legacy backup with exam, duplicate IDs and invalid end rejected, cancel/confirm history deletion and progress reset
+PASS malformed and partial data archived byte-for-byte, warnings, valid answers salvaged, failed archive blocks overwrite
+PASS legacy late-hour due today, midnight for new flashcard and next 5-day interval, no browser errors
+EXIT 0
+--- images.py ---
+PASS all image files decoded, PDF signatures, page references, crop bounds and year/subject groups: 88 {'.webp': 272, '.pdf': 10, '.jpg': 2}
+EXIT 0
+--- revision.py ---
+PASS raw keyOption SHA256 57d61fde7ef970a54d20ba95449ae94f532e883983da239463082743e673cc55 held 0
+PASS solution floors A90 B65 C40, topics and CSV, 49 lessons, 147 cards, 825452 art bytes
+PASS 530 arithmetic and symbolic probes against recorded run. Not a proof of full solution correctness.
+EXIT 0
+--- browser.py ---
+PASS routes, localStorage recovery, backup download, corrupt/incomplete/legacy/current imports, notes, Anki, search and review
+PASS annual and custom exams, flags, clearing, persisted deadline, grading, timeout, print DOM and tool settings
+PASS Chromium 158.0.8127.36 RTL, desktop 1366 and mobile 390/340, dark mode, goal, formulas, English, crops, zoom, no page errors
+PASS all 49 units, 147 original cards, 14 extended lessons with separate interactive quizzes and bank links
+PASS onboarding, skip, focus, dashboard, units, question links, plan vs CSV, keyboard, themes, three digit sets, three widths
+EXIT 0
+--- coach_ui.py ---
+PASS cold start and skips, one-touch practice and exam reasons, two tabs, timer across reload and tab close, optional v2 fields, reset and reimport
+PASS six routes, 340/390/1440, light and dark, reduced motion, 49 topics, no overflow or page errors
+EXIT 0
+--- offline.py ---
+PASS install ccad5a8f15ea 454 assets 48238215 bytes 1961 ms local Chromium
+PASS offline reload, unseen page, practice and cause, timed test, recovery, result and tools iframe
+PASS version notification, no silent change on reload, explicit switch and identical localStorage
+PASS browser without service worker
+PASS direct file:// navigation
+EXIT 0
+--- lesson_audit.py ---
+PASS lesson_audit (49 topics, 340/1366, light/dark, images, links, contrast, zero overflow/errors/external)
+EXIT 0
+
