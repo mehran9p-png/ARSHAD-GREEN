@@ -16,7 +16,7 @@ function earn(id,x){
 function tools(){
  const active=$('#tools').contains(document.activeElement)?document.activeElement.getAttribute('aria-label'):null;
  document.documentElement.classList.toggle('dark',u.dark);
- $('meta[name="theme-color"]').content=u.dark?'#101220':'#6041d8';
+ $('meta[name="theme-color"]').content=u.dark?'#101220':'#066961';
  $('#tools').innerHTML=`<button class="chip" onclick="go('stats')">${ic('chart',16)} کارنامه</button><button class="icon" title="نشان‌شده‌ها" aria-label="نشان‌شده‌ها" onclick="filterBank(-1,-1,0,'star')">${ic('mark')}</button><button class="icon" title="تغییر پوسته" aria-label="تغییر پوسته" onclick="u.dark=!u.dark;save()">${ic(u.dark?'sun':'moon')}</button>`
  if(active)$('#tools [aria-label="'+active+'"]')?.focus({preventScroll:true});
 }
