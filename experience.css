@@ -184,10 +184,10 @@ body[data-page=home] .quick button{line-height:1.6}
  .option.ok b{animation:correct 225ms var(--glide)}
  .option.no b{animation:rethink 200ms ease-out}
  dialog{opacity:0;transform:scale(.98);pointer-events:none;
-  transition:opacity 155ms ease-out,transform 180ms var(--glide),display 180ms allow-discrete,overlay 180ms allow-discrete}
+  transition:opacity 155ms ease-out,transform 180ms var(--glide)}
  dialog[open]{opacity:1;transform:none;pointer-events:auto}
  dialog::backdrop{opacity:0;pointer-events:none;
-  transition:opacity 175ms ease-out,display 180ms allow-discrete,overlay 180ms allow-discrete}
+  transition:opacity 175ms ease-out}
  dialog[open]::backdrop{opacity:1;pointer-events:auto}
  @starting-style{
   dialog[open]{opacity:0;transform:scale(.98)}
@@ -240,7 +240,7 @@ body[data-page=test] .option::after{content:none}
 :is(.financeGuide,.studyGuide) p{margin:10px 0;color:var(--ink);line-height:inherit}
 :is(.financeGuide,.studyGuide) aside{position:sticky;top:92px;max-height:calc(100vh - 110px);overflow:auto}
 :is(.financeGuide,.studyGuide) aside h3:first-child{margin-top:0}
-:is(.financeGuide,.studyGuide) .guideLink{width:100%;text-align:right;justify-content:start;padding:6px 10px;color:var(--ink);border-radius:10px;transition:background .18s}
+:is(.financeGuide,.studyGuide) .guideLink{width:100%;text-align:right;justify-content:start;padding:6px 10px;color:var(--ink);border-radius:10px;transition:opacity .18s}
 :is(.financeGuide,.studyGuide) .guideLink:hover,:is(.financeGuide,.studyGuide) .guideLink:focus-visible{background:var(--soft);color:var(--accent)}
 :is(.financeGuide,.studyGuide) .unitQuestions{max-height:none;overflow:visible}
 :is(.financeGuide,.studyGuide) figure{margin:22px auto 0;max-width:640px}

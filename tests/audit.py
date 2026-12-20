@@ -81,7 +81,11 @@ with TemporaryDirectory() as tmp,sync_playwright() as pw:
     p.locator('.certainty button').first.focus();p.keyboard.press('Enter')
     assert r("document.activeElement.matches('.certainty .active')")
     p.locator('.option').first.focus();p.keyboard.press('Enter')
-    assert r("document.activeElement.matches('.option')&&u.confidence['1395-64']==='sure'&&!$('.certainty button')")
+    assert r("document.activeElement===$('#answerStatus')&&!!$('#answerStatus')&&u.confidence['1395-64']==='sure'&&!$('.certainty button')")
+    assert r("document.querySelectorAll('.choices button.option:disabled').length===4&&[...document.querySelectorAll('.choices button')].every(e=>e.disabled&&!e.onclick)")
+    saved=r('JSON.stringify(u)')
+    r("document.querySelectorAll('.choices button').forEach(e=>e.click())")
+    assert r('JSON.stringify(u)')==saved
     print('PASS valid leap target, 5-digit year rejected in both forms, keyboard file chooser and focus, manual theme and practice confidence')
     route('bank')
     for text in ['۱۳۹۵ ۶۴','١٣٩٥ ٦٤','1395 64']:
