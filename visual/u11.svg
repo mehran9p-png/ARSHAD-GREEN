@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="268" viewBox="0 0 480 268" font-family="Tahoma,DejaVu Sans,sans-serif" font-weight="bold" font-size="17" text-anchor="middle">
+<title>در بافت‌نگار، مساحت هر مستطیل فراوانی آن طبقه است</title>
+<desc>طبقهٔ صفر تا دو با ارتفاع شش دوازده خانه دارد. طبقهٔ دو تا هفت با ارتفاع سه پانزده خانه دارد.</desc>
+<defs><pattern id="unit" width="54" height="24" patternUnits="userSpaceOnUse" x="56" y="46"><path d="M0 24V0H54" stroke="#fff" stroke-width="2.4" fill="none"/></pattern></defs>
+<rect width="480" height="268" fill="#f7fbfa"/>
+<g fill="#173d39" direction="rtl"><text x="127" y="26">چگالی فراوانی</text><text x="340" y="26">فراوانی برابر مساحت است</text></g>
+<rect x="56" y="46" width="108" height="144" fill="#066961"/>
+<rect x="164" y="118" width="270" height="72" fill="#d49a30"/>
+<path d="M56 190V46H164V118H434V190Z" fill="url(#unit)"/>
+<path d="M56 39V190H445M50 46H56M50 118H56M164 190v6M434 190v6" stroke="#163d3b" stroke-width="2" fill="none"/>
+<path d="M56 118H164" stroke="#fff" stroke-dasharray="4 4" fill="none"/>
+<g fill="#163d3b"><text x="35" y="53">۶</text><text x="35" y="124">۳</text><text x="56" y="214">۰</text><text x="164" y="214">۲</text><text x="434" y="214">۷</text>
+<text x="385" y="214" direction="rtl" font-size="15">مقدار</text></g>
+<rect x="35" y="224" width="146" height="36" rx="9" fill="#d9f1eb"/><rect x="208" y="224" width="203" height="36" rx="9" fill="#fbebc9"/>
+<g font-size="20" direction="ltr" unicode-bidi="bidi-override"><text x="108" y="249" fill="#054f48">۲ × ۶ = ۱۲</text><text x="309" y="249" fill="#694500">۵ × ۳ = ۱۵</text></g></svg>

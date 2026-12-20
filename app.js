@@ -14,6 +14,7 @@ function earn(id,x){
  else if(Object.keys(day).length===1&&streakDays()%7===0)toast(fa(streakDays())+' روز مطالعهٔ پیوسته!');
 }
 function tools(){
+ document.body.classList.toggle('timed',!!u.exam);
  const active=$('#tools').contains(document.activeElement)?document.activeElement.getAttribute('aria-label'):null;
  document.documentElement.classList.toggle('dark',u.dark);
  $('meta[name="theme-color"]').content=u.dark?'#101220':'#066961';
@@ -36,25 +37,34 @@ if(u.exam&&Date.now()>=u.exam.end){finish();return}
 if(name==='bank'&&page!=='bank'&&page==='test')idx=0;
 if(page==='test'&&name!=='test')pauseViewing();
 page=name;
- tools();$('#nav').innerHTML=navs.map(([k,t])=>ch(ic(k)+t,`go('${k}')`,k===({unit:'book',lesson:'book',test:'exam',result:'exam',practice:'bank',flash:'review'}[name]||name)?'on':'')).join('');
- try{root.innerHTML=views[name](...a);if(name==="unit"&&root.querySelector(".unitBody"))root.insertAdjacentHTML("afterbegin",courseNav(u.last[0],u.unit));enhance();if(name==='test'&&u.exam){clock();watchQuestion()}if(name==='exam'&&$('#ey'))available()}catch(e){console.error(e);root.innerHTML=empty('این صفحه در دسترس نیست. '+link('خانه',"go('home')"))}
+ tools();$('#nav').innerHTML=navs.map(([k,t])=>ch(ic(k)+t,`go('${k}')`,k===({unit:'book',lesson:'book',test:'exam',answers:'exam',result:'exam',practice:'bank',flash:'review',planner:'home',mastery:'home',mistakes:'review'}[name]||name)?'on':'')).join('');
+ try{root.innerHTML=views[name](...a);if(name==="unit"&&root.querySelector(".unitBody"))root.insertAdjacentHTML("afterbegin",courseNav(u.last[0],u.unit));enhance();if(name==='test'&&u.exam){clock();watchQuestion()}if(name==='exam'&&$('#ey'))available()}catch(e){console.error(e);root.innerHTML=empty('این صفحه در دسترس نیست. '+link('تلاش دوباره','render()')+' '+link('خانه',"go('home')"))}
  if(u.exam&&name!=='test')root.insertAdjacentHTML('afterbegin',`<div class="row flat" style="margin-bottom:14px">آزمونت هنوز در جریان است. ${link('ادامهٔ آزمون',"go('test')")}</div>`)
 }
-window.onhashchange=()=>{render();window.scrollTo(0,0)};
-function pop(html,cls=''){modal.className=cls;modal.innerHTML=html;if(!modal.open)modal.showModal();modal.querySelectorAll('.icon').forEach(el=>el.setAttribute('aria-label',({'＋':'بزرگ‌نمایی','−':'کوچک‌نمایی'}[el.textContent]||'بستن')))}
+window.onhashchange=()=>{render();window.scrollTo(0,0);if(!modal.open)root.focus({preventScroll:true})};
+function pop(html,cls=''){modal.className=cls;modal.innerHTML=html;modal.setAttribute('aria-label',modal.querySelector('h2,h3')?.textContent||(cls==='viewer'?'نمایش بزرگ تصویر':'جزئیات'));if(!modal.open)modal.showModal();modal.querySelectorAll('.icon').forEach(el=>el.setAttribute('aria-label',({'＋':'بزرگ‌نمایی','−':'کوچک‌نمایی'}[el.textContent]||'بستن')))}
 modal.onclick=e=>{if(e.target===modal)modal.classList.contains('intro')?dismissIntro():modal.close()};
 const closeBtn=ch(ic('close'),"modal.close()",'icon');
-function subjects(){return `<div class="grid">${order.map(s=>{let r=countRead(s),n=cards.filter(c=>c.s===s).length;return `<button class="card subject" style="--c:${colors[s]}" onclick="go('unit',${firstTopic(s)})"><div class="row">${picture(s)}<span class="sub">ضریب ${fa(coef[s])}</span></div><h3>${S[s]}</h3><div class="row sub"><span>${fa(courseTopics(s).length)} مبحث · ${fa(topics(s).length)} سؤال</span>${ic('arrow',17)}</div>${bar(r,n)}<div class="row sub" style="margin-top:7px">${r?fa(r)+' از '+fa(n)+' مفهوم در خلاصه‌ها':'شروع مطالعه'} <span>${pct(r,n)}</span></div></button>`}).join('')}</div>`}
+function subjects(){
+ return '<div class="grid courseList">'+order.map(s=>{
+  const n=topics(s).length,r=topics(s).filter(q=>u.ans[q.id]).length;
+  return '<button class="card subject" style="--c:'+courseHue[s]+'" onclick="go(\'unit\','+firstTopic(s)+')">'+
+    '<span class="courseIcon">'+ic(s,27)+'</span><span class="courseBody"><strong>'+S[s]+'</strong><span class="sub">'+fa(courseTopics(s).length)+' مبحث · '+fa(n)+' سؤال · ضریب '+fa(coef[s])+'</span></span>'+
+    '<span class="courseArrow">'+ic('arrow',20)+'</span><span class="courseMeter">'+bar(r,n)+'<small>'+(r?fa(r)+' پاسخ از '+fa(n):'هنوز تمرین نکرده‌ای')+'</small></span></button>'
+ }).join('')+'</div>';
+}
 function home(){return dashboard()}
 function courseTopics(s){return [...new Set(topics(s).map(q=>q.lessonId))].sort((x,y)=>x-y)}
 function firstTopic(s){return courseTopics(s).includes(u.unit)?u.unit:courseTopics(s)[0]}
 function courseNav(s,id){
  const all=courseTopics(s);
- return '<div role="navigation" class="courseNav card pad" aria-label="مباحث درس"><div class="row wraps"><b>'+esc(S[s])+'</b>'+link('همهٔ درس‌ها',"go('book')")+'</div><div class="flex wraps">'+all.map(i=>ch(esc(lessonNames[i])+' · '+fa(freq.get(lessonNames[i])),"go('unit',"+i+")",'chip '+(i===id?'active':''))).join('')+'</div></div>'
+ const listing='<div role="navigation" class="courseNav card pad" aria-label="مباحث درس"><div class="row wraps"><b>'+esc(S[s])+'</b>'+link('همهٔ درس‌ها',"go('book')")+'</div><div class="flex wraps">'+all.map(i=>ch(esc(lessonNames[i])+' · '+fa(freq.get(lessonNames[i])),"go('unit',"+i+")",'chip '+(i===id?'active':''))).join('')+'</div></div>'
+ if(id<0)return listing;
+ return '<details class="courseSwitch"><summary>'+ic('book',18)+esc(S[s])+'<span>مبحث '+fa(all.indexOf(id)+1)+' از '+fa(all.length)+'</span></summary>'+listing+'</details>'
 }
 function book(mode,s=5){
  s=+s;
- if(mode!=='summary')return head('درسنامه',fa(L.length)+' درس · '+fa(lessonNames.length)+' مبحث · '+fa(Q.length)+' سؤال','')+subjects();
+ if(mode!=='summary')return head('درسنامه',fa(L.length)+' درس · '+fa(lessonNames.length)+' مبحث · '+fa(Q.length)+' سؤال',link('نقشهٔ تسلط',"go('mastery')"))+subjects();
  return head('فهرست مباحث','برای مطالعه و تمرین یک مبحث را انتخاب کنید.')+chips(s,"go('book','summary',@)")+courseNav(s,-1)
 }
 function chips(s,fn){return `<div class="flex wraps">${order.map(i=>ch(S[i],fn.replace('@',i),'chip '+(i==s?'active':''))).join('')}</div>`}
@@ -71,7 +81,7 @@ function calendarStart(offset){
  const day=new Date();day.setHours(0,0,0,0);day.setDate(day.getDate()+offset);return day.getTime();
 }
 function readCard(id){u.read[id]=!u.read[id];if(u.read[id]){u.cards[id]??={date:calendarStart(1),level:0};earn('r'+id,10)}else if(u.cards[id]?.level===0)delete u.cards[id];save();let y=scrollY;render();scrollTo(0,y)}
-function sample(el,s,b){if($('#why').innerHTML)return;for(let e of $('#sample').children)if(e.dataset.correct==='true')e.classList.add('ok');if(el.dataset.correct==='false')el.classList.add('no');$('#why').innerHTML=`<div class="flat">${L[s][b][11]}</div>`;earn('sample'+s+'-'+b,5);save()}
+function sample(el,s,b){if($('#why').innerHTML)return;for(let e of $('#sample').children){e.disabled=true;if(e.dataset.correct==='true')e.classList.add('ok')}if(el.dataset.correct==='false')el.classList.add('no');$('#why').innerHTML=`<div class="flat">${L[s][b][11]}</div>`;earn('sample'+s+'-'+b,5);save()}
 function note(id){pop(`<div class="row"><h3>یادداشت من</h3>${closeBtn}</div><textarea rows="7" maxlength="4000" id="memo" placeholder="نکته یا روش حل را بنویس…">${esc(u.notes[id])}</textarea>${btn('ذخیره',`storeNote('${id}')`)}`)}
 function storeNote(id){let t=$('#memo').value.trim();if(t)u.notes[id]=t;else delete u.notes[id];save();modal.close();toast('یادداشت ذخیره شد');if(page==='stats')render()}
 function formatSolution(s){return esc(s).replace(/~([^~]+)~/g,'<bdi dir="ltr">$1</bdi>')}
@@ -100,7 +110,7 @@ function bankBody(){
  if(['notebook','due','wrong'].includes(f.mode))prioritizeReview(pool);
  idx=Math.min(idx,Math.max(0,pool.length-1));intent='';chosen=0;revealed=false;pg=0;reviewing=null;
  if(pool.length){u.resume=pool[idx].id;save()}return pool.length?player():empty('سؤالی با این فیلترها پیدا نشد. '+link('نمایش همه',"filterBank()"))}
-function refreshBank(){$('#play').innerHTML=bankBody()}
+function refreshBank(){$('#play').innerHTML=bankBody();uxPlayer()}
 function practice(id){if(Object.hasOwn(byId,id)){u.resume=id;save()}pool=[byId[id]].filter(Boolean);idx=0;intent='';chosen=0;revealed=false;pg=0;reviewing=null;return pool.length?`<div id="play">${player()}</div>`:bank()}
 function mark(id){
  if(page==='test'&&(!u.exam||Date.now()>=u.exam.end))return finish();
@@ -117,7 +127,7 @@ function paper(q){
  return `<div class="row wraps"><div class="flex wraps"><small>صفحهٔ ${fa(p)}</small>${p>2&&poolPage(q.y,p-1)?link('صفحهٔ قبل',`switchPg(${p-1})`):''}${p!==q.p?link('بازگشت به سؤال',`switchPg(0)`):''}${poolPage(q.y,p+1)&&p<q.p+1?link('صفحهٔ بعد',`switchPg(${p+1})`):''}</div>${link(ic('zoom',17)+' صفحهٔ کامل',`zoom('${src}')`)}</div>${clip?cropImage(q,src):`<button class="paper english" onclick="zoom('${src}',0,false)"><img decoding="async" src="${src}" onload="this.parentElement.classList.add('ready')" alt="${S[q.s]} سؤال ${fa(q.n)}، صفحهٔ ${fa(p)} سال ${fa(q.y)}"></button>`}`
 }
 const poolPage=(y,p)=>Q.some(q=>q.y===y&&q.p===p);
-function switchPg(p){pg=p;$('#paper').innerHTML=paper(pool[idx])}
+function switchPg(p){pg=p;$('#paper').innerHTML=paper(pool[idx]);uxPlayer()}
 function zoom(src,top=null,rtl=true){pop(`<div class="row"><div class="flex">${ch('＋',"zoomBy(1.3)",'icon')}${ch('−',"zoomBy(1/1.3)",'icon')}${link('اندازهٔ اصلی',"$('#bigpage').style.width='100%'")}</div>${closeBtn}</div><div class="zoom"><img id="bigpage" src="${src}" alt="تصویر کامل"></div>`,'viewer');
  if(top===null)return;
  const z=$('#bigpage'),v=$('.zoom');
@@ -137,8 +147,8 @@ function player(){
  const size=180,first=Math.floor(idx/size)*size;
 
  const q=pool[idx],ex=page==='test'?u.exam:null,solved=reviewing||revealed,sel=ex?ex.ans[q.id]:reviewing?reviewing.ans[q.id]:chosen,a=L[q.s][q.b];
- return ` ${ex?`<div class="live"><div class="row"><b>سؤال ${fa(idx+1)} از ${fa(pool.length)}</b><span class="clock" id="timer" aria-label="زمان باقی‌مانده"></span></div>${bar(idx+1,pool.length)}</div>`:''}<div class="split test"><div class="gap"><section class="card pad stack"><div class="row wraps"><div class="flex wraps">${tag('کنکور '+fa(q.y))}<h3>سؤال ${fa(q.n)}</h3><span class="sub">${S[q.s]}</span></div><div class="flex">${!ex?ch(ic('note',18),`note('${q.id}')`,'icon').replace('<button','<button aria-label="یادداشت" title="یادداشت"'):''}<button class="icon" aria-label="نشان‌گذاری" title="نشان‌گذاری" id="star" onclick="mark('${q.id}')">${ic('mark',20,(ex?.flags??u.stars)[q.id])}</button></div></div><div id="paper" class="stack">${paper(q)}</div>${q.s===0?`<small>شمارهٔ ${fa(q.n)} را در تصویر پیدا کن. برای متن مشترک، صفحهٔ قبل را هم می‌توانی ببینی.</small>`:''}${confidenceUI(q,ex)}<div class="choices">${[1,2,3,4].map(v=>ch(`<span>گزینه</span><b>${fa(v)}</b>`,solved?'':`pick(${v})`,'option '+(solved?(answer(q)===v?'ok':sel===v?'no':''):sel===v?'sel':''))).join('')}</div>
- ${solved?`<div class="flat stack"><div class="row wraps"><b class="good">${ic('check')} کلید ${fa(q.y)} · ${'گزینهٔ '+fa(answer(q))}</b><span class="${!sel?'muted':sel===answer(q)?'good':'bad'}">${!sel?'بدون پاسخ':sel===answer(q)?'پاسخ درست':'انتخاب شما، گزینهٔ '+fa(sel)}</span></div>${sel&&sel!==answer(q)?reasonPicker(q,reviewing?examToken(reviewing,q.id):practiceToken):""}${solutionText(q)}<p class="tiny"><b>نکتهٔ فصل · </b>${a[5]}</p><div class="flex wraps">${sourceKey(q.y,q.n)}${q.ref?`<a href="${q.ref}" target="_blank" rel="noopener">حل در کنکور استادی ↗</a>`:''}${!reviewing?link('تلاش دوباره','move(idx)'):''}</div></div>`:''}
+ return ` ${ex?`<div class="live"><div class="row"><b>سؤال ${fa(idx+1)} از ${fa(pool.length)}</b><span class="clock" id="timer" aria-label="زمان باقی‌مانده"></span></div>${bar(idx+1,pool.length)}</div>`:''}<div class="split test"><div class="gap"><section class="card pad stack"><div class="row wraps"><div class="flex wraps">${tag('کنکور '+fa(q.y))}<h3>سؤال ${fa(q.n)}</h3><span class="sub">${S[q.s]}</span></div><div class="flex">${!ex?ch(ic('note',18),`note('${q.id}')`,'icon').replace('<button','<button aria-label="یادداشت" title="یادداشت"'):''}<button class="icon" aria-label="نشان‌گذاری" title="نشان‌گذاری" id="star" aria-pressed="${!!(ex?.flags??u.stars)[q.id]}" onclick="mark('${q.id}')">${ic('mark',20,(ex?.flags??u.stars)[q.id])}</button></div></div><div id="paper" class="stack">${paper(q)}</div>${q.s&&(!pg||pg===q.p)?ch(ic("zoom",16)+" بزرگ‌نمایی صورت سؤال","zoom('pages/"+q.y+"-"+q.p+".webp',"+q.l+")","zoomHint link"):""}${q.s===0?`<small>شمارهٔ ${fa(q.n)} را در تصویر پیدا کن. برای متن مشترک، صفحهٔ قبل را هم می‌توانی ببینی.</small>`:''}${confidenceUI(q,ex)}<div class="choices" role="group" aria-label="انتخاب پاسخ">${[1,2,3,4].map(v=>`<button class="option ${solved?(answer(q)===v?'ok':sel===v?'no':''):sel===v?'sel':''}" ${solved?'disabled':'onclick="pick('+v+')"'}><span>گزینه</span><b>${fa(v)}</b></button>`).join('')}</div>
+ ${solved?`<div class="flat stack"><div id="answerStatus" class="row wraps" tabindex="-1" role="status"><b class="good">${ic('check')} کلید ${fa(q.y)} · ${'گزینهٔ '+fa(answer(q))}</b><span class="${!sel?'muted':sel===answer(q)?'good':'bad'}">${!sel?'بدون پاسخ':sel===answer(q)?'پاسخ درست':'انتخاب شما، گزینهٔ '+fa(sel)}</span></div>${sel&&sel!==answer(q)?reasonPicker(q,reviewing?examToken(reviewing,q.id):practiceToken):""}${solutionText(q)}<p class="tiny"><b>نکتهٔ فصل · </b>${a[5]}</p><div class="flex wraps">${sourceKey(q.y,q.n)}${q.ref?`<a href="${q.ref}" target="_blank" rel="noopener">حل در کنکور استادی ↗</a>`:''}${!reviewing?link('تلاش دوباره','move(idx)'):''}</div></div>`:''}
  <div class="row wraps">${ch(ic('back')+'قبلی','move(idx-1)','ghost').replace('<button',idx===0?'<button disabled':'<button')}${ex?link('پاک کردن پاسخ','pick(0)'):solved?'':link('نمایش کلید','pick(0)')}${idx<pool.length-1?btn('بعدی '+ic('arrow'),'move(idx+1)'):ex?btn('پایان آزمون','confirmFinish()'):reviewing?btn('کارنامه',"go('stats')"):btn('از ابتدا','move(0)')}</div></section></div>
  <aside class="card pad sticky stack">${ex?`<small>پاسخ با ۱ تا ۴ · بعدی ← و قبلی → · نشان با F</small>`:''}<div class="row"><h3>${reviewing?'مرور پاسخ‌ها':'پاسخ‌برگ'}</h3>${tag(fa(idx+1)+' از '+fa(pool.length))}</div>${bar(idx+1,pool.length)}<div class="questions">${pool.slice(first,first+size).map((z,j)=>{let i=first+j,v=(ex||reviewing||u).ans[z.id];return ch(fa(z.n),`move(${i})`,'num '+((ex?.flags??u.stars)[z.id]?'flagged ':'')+(idx===i?'current':v?(ex?'filled':v===answer(z)?'filled':'wrong'):'')).replace('<button',`<button title="کنکور ${fa(z.y)} · ${S[z.s]}"`)}).join('')}</div>${pool.length>size?`<div class="row">${first?link('بخش قبل',`move(${first-size})`):''}<small>${fa(first+1)} تا ${fa(Math.min(pool.length,first+size))}</small>${first+size<pool.length?link('بخش بعد',`move(${first+size})`):''}</div>`:''}<small>${ex?fa(Object.keys(ex.ans).length)+' پاسخ ثبت شده · نوار نارنجی نشانهٔ مرور است.':'اعداد، شمارهٔ سؤال در دفترچهٔ اصلی هستند.'}</small>${ex?ch('پایان و تصحیح','confirmFinish()','ghost full'):reviewing?ch('بازگشت به نتیجه',`go('result','${reviewing.id}')`,'ghost full'):ch('آزمون از این سؤال‌ها',"go('exam','filtered')",'ghost soft full')}${(!u.exam||u.exam.helpers)?ch('فرمول و ماشین‌حساب','openTools()'):''}</aside></div>`
 }
@@ -146,14 +156,15 @@ function updatePlayer(){
  const focused=$('#play').contains(document.activeElement)?document.activeElement:null;
  const action=focused?.getAttribute('onclick'),option=focused?.closest('.option');
  const position=option?[...$('.choices').children].indexOf(option):-1;
- let top=$('.questions')?.scrollTop||0;$('#play').innerHTML=player();if(page==='test')clock();let list=$('.questions'),cur=$('.current');list.scrollTop=top;let y=cur.getBoundingClientRect().top-list.getBoundingClientRect().top;if(y<0||y>list.clientHeight-44)list.scrollTop+=y-list.clientHeight/2;if(page==='test')clock();
+ let top=$('.questions')?.scrollTop||0;$('#play').innerHTML=player();uxPlayer();if(page==='test')clock();let list=$('.questions'),cur=$('.current');list.scrollTop=top;let y=cur.getBoundingClientRect().top-list.getBoundingClientRect().top;if(y<0||y>list.clientHeight-44)list.scrollTop+=y-list.clientHeight/2;if(page==='test')clock();
  if(focused){
   const next=position>=0?$('.choices').children[position]:[...$('#play').querySelectorAll('button')].find(b=>b.getAttribute('onclick')===action);
-  (next&&!next.disabled?next:$('.num.current'))?.focus({preventScroll:true});
+  (next&&!next.disabled?next:$('#answerStatus')||$('.num.current'))?.focus({preventScroll:true});
  }
 }
 function move(i){if(i<0||i>=pool.length)return;idx=i;if(page==='bank'){u.resume=pool[idx].id;save()}pg=0;revealed=false;intent='';chosen=0;if(page==='test'){if(!u.exam||Date.now()>=u.exam.end)return finish();collectTime(true);u.exam.i=i;save();watchQuestion()}updatePlayer();window.scrollTo(0,Math.max(0,$('#play').getBoundingClientRect().top+scrollY-90))}
 function pick(v){
+ if(page!=='test'&&(revealed||reviewing))return;
  const q=pool[idx];
  if(page==='test'){
   const e=u.exam;if(!e||Date.now()>=e.end)return finish();

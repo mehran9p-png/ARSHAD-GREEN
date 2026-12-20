@@ -83,20 +83,13 @@ function dashboard(){
  const d=Object.keys(u.days[today()]||{}).length,streak=streakDays(),reviews=Q.filter(isDue).length,flashDue=due().length,last=u.history[0],days=daysLeft();
  const plan=getPlan(1),weak=plan.filter(x=>x.accuracy!==null&&x.accuracy<1).slice(0,3);
  const resume=u.exam?"go('test')":u.resume?`go('practice','${u.resume}')`:u.unit!=null?`go('unit',${u.unit})`:`go('unit',${firstTopic(u.last[0])})`;
- const milestone=d>=u.goal||streak>=7;
- return `<section class="dash"><div class="welcome">${picture('hero','cover')}<div><small>ارشد مدیریت مالی　 /　 کد ضریب ${fa(config.track)}</small>
- <h1>سلام، خوش آمدی</h1><p>${u.exam?'آزمونت هنوز ادامه دارد.':d>=u.goal?'به هدف امروز رسیدی. آفرین!':days>0?fa(days)+' روز تا آزمون، '+fa(u.goal-d)+' فعالیت تا هدف امروز':fa(Q.length)+' سؤال از '+fa(years.at(-1))+' تا '+fa(years[0])+' برای تمرین داری.'}</p>
- ${btn((u.exam?'ادامهٔ آزمون':u.resume||u.unit!=null||u.history.length||Object.keys(u.read).length?'ادامهٔ مطالعه':'شروع مطالعه')+ic('arrow'),resume)}</div></div>
- <div class="card pad stack progressBox"><div class="row"><h2>هدف امروز</h2>${link('تنظیم هدف',"go('planner')")}</div>
- <div class="row"><div class="ring" style="--val:${Math.min(100,d*100/u.goal)}%" title="فعالیت‌های امروز از هدف روزانه"><b><span data-num="${d}">${fa(d)}</span> / ${fa(u.goal)}</b></div>
- <div>${milestone?picture(11,'trophy'):''}<b><span data-num="${streak}">${fa(streak)}</span> روز پیاپی</b><small>زنجیرهٔ مطالعه</small></div></div>
- <div class="row wraps">${link(fa(reviews)+' سؤال مرور',"filterBank(-1,-1,0,'due')")}${link(fa(flashDue)+' فلش‌کارت',flashDue?'flashStart(-1,-1,true)':"go('review')")}</div></div></section>
+ return todayPanel(d,streak,reviews,flashDue,days,resume)+`
  <div class="quick">${ch(ic('exam')+' آزمون جدید',"go('exam')") }${ch(ic('review')+' دفتر اشتباهات',"go('review')") }${!u.exam||u.exam.helpers?ch(ic('chart')+' فرمول و محاسبه','openTools()'):''}</div>
  ${coachNav()}
  <section class="dash panels"><div class="card pad"><div class="row wraps"><h2>برنامهٔ امروز</h2>${link('برنامهٔ کامل',"go('planner')")}</div>
  <div id="dailyCard" aria-live="polite">${dailyCard(plan)}</div>
  ${days>0?'<details><summary>سهم تمرین‌های امروز</summary>'+plan.filter(t=>t.suggested).map(t=>unitRow(t,fa(t.suggested)+' تمرین')).join('')+'</details>':link('ساخت برنامه','setup()')}</div>
- <div class="card pad"><h2>نیاز به تمرین بیشتر</h2>${weak.map(t=>unitRow(t,'دقت '+pct(t.accuracy,1))).join('')||`<div class="blankState">${picture(8)}<p>${plan.some(t=>t.n>t.correct)?'داده کافی نیست. برای مقایسهٔ دقت، از هر مبحث دست‌کم ۵ سؤال متفاوت پاسخ بده.':'هنوز پاسخ غلطی در آخرین پاسخ‌ها نیست.'}</p></div>`}
+ <div class="card pad"><h2>نیاز به تمرین بیشتر</h2>${weak.map(t=>unitRow(t,'دقت '+pct(t.accuracy,1))).join('')||`<div class="blankState"><p>${plan.some(t=>t.n>t.correct)?'داده کافی نیست. برای مقایسهٔ دقت، از هر مبحث دست‌کم ۵ سؤال متفاوت پاسخ بده.':'هنوز پاسخ غلطی در آخرین پاسخ‌ها نیست.'}</p></div>`}
  <hr><div class="row wraps"><b>آخرین آزمون</b>${last?link(esc(last.title)+' · '+percent(score(last.ids.map(id=>byId[id]),last.ans).p),`go('result','${last.id}')`):link('اولین آزمون را بساز',"go('exam')")}</div></div></section>
  <div class="row space"><h2>درس‌های من</h2>${link('همهٔ مباحث',"go('book')")}</div>${subjects()}
  <div class="row space"><h2>دفترچه‌های کنکور</h2>${link('همهٔ سال‌ها',"go('sources')")}</div><div class="grid">${years.slice(0,4).map(y=>ch('کنکور '+fa(y)+tag(fa(countYear(y))+' سؤال'),`filterBank(-1,-1,${y})`,'card lift pad')).join('')}</div>`;
@@ -104,7 +97,7 @@ function dashboard(){
 const lessonNames=Object.keys(Lessons);
 function unit(id){
  if(!/^\d+$/.test(id)||!lessonNames[+id])return book();
- const t=lessonNames[id],a=Lessons[t],qs=Q.filter(q=>q.topic===t),q=qs[0];
+ const t=lessonNames[+id],a=Lessons[t],qs=Q.filter(q=>q.topic===t),q=qs[0];
  u.last=[q.s,q.b];u.unit=+id;u.resume=null;save();
  if(Object.hasOwn(StudyGuides,q.lessonId))return financeLesson(t,qs,StudyGuides[q.lessonId],StudyBooks[q.s]);
  if(q.s===6 && Object.hasOwn(RiskGuides,t))return financeLesson(t,qs,RiskGuides[t]);
@@ -126,7 +119,7 @@ function setup(step=1){
  const labels=['تاریخ آزمونت را انتخاب کن','هر روز چند فعالیت انجام می‌دهی؟','روی کدام درس‌ها تمرکز می‌کنی؟'];
  const body=step===1?`<label>تاریخ هدف<input type="date" max="9999-12-31" required min="${today()}" id="when" value="${draft.target}"></label>`:step===2?`<label>تعداد تمرین و مرور روزانه<input type="number" required min="1" max="500" id="daily" value="${draft.goal}"></label>`:
  `<small>درس‌های منتخب یک و نیم برابر وزن می‌گیرند. برای وزن‌های عادی چیزی انتخاب نکن.</small>${order.map(s=>`<label class="focusRow"><input type="checkbox" value="${s}" ${draft.focus.includes(s)?'checked':''}>${S[s]}</label>`).join('')}`;
- pop(`<div class="stack"><div class="row">${tag('گام '+fa(step)+' از ۳')}${link('فعلاً رد شو','dismissIntro()')}</div><h2>${labels[step-1]}</h2>${body}${btn(step===3?'مشاهدهٔ برنامه':'ادامه',`advance(${step})`)}</div>`,'intro');
+ pop(`<div class="stack"><div class="row">${tag('گام '+fa(step)+' از ۳')}${link('فعلاً رد شو','dismissIntro()')}</div><progress class="setupSteps" aria-label="پیشرفت راه‌اندازی" max="3" value="${step}"></progress><h2>${labels[step-1]}</h2>${body}${btn(step===3?'مشاهدهٔ برنامه':'ادامه',`advance(${step})`)}</div>`,'intro');
 }
 function advance(step){
  if(step===1||step===2){
@@ -138,7 +131,7 @@ function advance(step){
  Object.assign(u,draft);save();dismissIntro();go('planner');
 }
 function enhance(){
- document.body.dataset.page=page;
+ document.body.dataset.page=page;uxPage();
  for(const el of document.querySelectorAll('.icon:not([aria-label])'))el.setAttribute('aria-label',el.title||({'＋':'بزرگ‌نمایی','−':'کوچک‌نمایی'}[el.textContent]|| (el.getAttribute('onclick')?.includes('note(')?'یادداشت':'بستن')));
  for(const el of root.querySelectorAll('.bars button')){
   const y=el.getAttribute('onclick').split(',').pop().replace(')','');
@@ -146,27 +139,14 @@ function enhance(){
  }
  for(const el of root.querySelectorAll('.bar'))el.title=el.parentElement.innerText.split('\n').slice(0,3).join(' · ');
  const motion=matchMedia('(prefers-reduced-motion: reduce), print');
- if(page==='test'||motion.matches)return;
+ if(u.exam||page==='test'||motion.matches)return;
  const ring=root.querySelector('.progressBox .ring');
  if(ring){
   const sweep=parseFloat(ring.style.getPropertyValue('--val'))*3.6;
   ring.style.setProperty('--sweep',sweep+'deg');
   ring.insertAdjacentHTML('afterbegin','<i class="half" aria-hidden="true"></i><i class="half" aria-hidden="true"></i>');
  }
- const start=performance.now();
- for(const el of root.querySelectorAll('[data-num]')){
-  const final=el.textContent;
-  el.style.minInlineSize=el.getBoundingClientRect().width+'px';
-  el.setAttribute('aria-label',final);
-  const frame=now=>{
-   if(!el.isConnected)return;
-   const f=Math.max(0,(now-start)/340);
-   if(f>=1||motion.matches){el.textContent=final;return}
-   el.textContent=fa(Math.round((1-(1-f)**3)*Number(el.dataset.num)));
-   requestAnimationFrame(frame);
-  };
-  requestAnimationFrame(frame);
- }
+
 }
 function dismissIntro(){
  try{localStorage.setItem('taraz-intro-v1','1')}catch{}
@@ -220,7 +200,7 @@ function financeLesson(t,qs,d,books=null){
  const parts=Array(8).fill(''),[i,title,alt,caption,chapter,lines]=d;
  let k=0,j=0;
  const paragraph=studyParagraph;
- const jump=n=>"document.getElementById('guide"+n+"').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})";
+ const jump=n=>"jumpTo('guide"+n+"')";
  parts[0]=paragraph('از این مبحث '+fa(qs.length)+' سؤال در بانک '+ (study?S[q.s]:risk?'مدیریت سرمایه‌گذاری و ریسک':'مدیریت مالی')+' دارید.');
  let task=0;
  const sub=s=>esc(s).replaceAll('  •  ','<br>').replaceAll('ᵈ','<sub>d</sub>').replaceAll('ᵖ','<sub>p</sub>').replaceAll('ᵉ','<sub>e</sub>').replaceAll('ᴸ','<sub>L</sub>').replaceAll('ᵁ','<sub>U</sub>');
@@ -257,7 +237,8 @@ function financeLesson(t,qs,d,books=null){
  const figSrc=typeof i==='string'?i:(study?'study-'+i+'.svg':risk?'risk-'+i+'.svg':'finance-'+i+'.webp');
  const isWebp=figSrc.endsWith('.webp');
  const figW=isWebp?(typeof i==='string'?900:1200):600,figH=isWebp?(typeof i==='string'?520:660):420;
- parts[0]+='<figure><img width="'+figW+'" height="'+figH+'" src="figures/'+esc(figSrc)+'" alt="'+esc(alt)+'"><figcaption>'+esc(caption)+'</figcaption></figure>';
+ parts[0]+=topicFigure(q.lessonId)+'<figure class="referenceFigure"><img width="'+figW+'" height="'+figH+'" src="figures/'+esc(figSrc)+'" alt="'+esc(alt)+'"><figcaption>'+esc(caption)+'</figcaption></figure>';
+ parts[1]=diagramLink(q.lessonId)+parts[1];
  parts[6]+=btn('تمرین '+fa(qs.length)+' سؤال همین مبحث '+ic('arrow'),"openTopic('"+q.id+"')");
  parts[7]=Array.isArray(chapter)
   ?paragraph('برای مطالعهٔ بیشتر، فصل‌های متناظر این مبحث در منابع معرفی‌شده را دنبال کنید (عنوان و شمارهٔ فصل ممکن است در چاپ‌های مختلف تفاوت جزئی داشته باشد):')+'<ul>'+chapter.map(v=>'<li>'+studyInline(v)+'</li>').join('')+'</ul>'

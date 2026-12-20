@@ -1,0 +1,87 @@
+/* Shared surfaces, type and spacing. Vazirmatn is bundled with the application. */
+:root{--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:20px;--s6:24px;--s8:32px;--small:.82rem;--base:.96rem;--title:clamp(1.35rem,2.2vw,1.85rem);--bg:#f4f7f6;--ink:#122f31;--muted:#496361;--line:#d6e3df;--card:#fff;--soft:#e4f4ee;--accent:#066961;--sh:0 2px 4px #0a282406,0 8px 28px #0a282403;--rad:18px;--gap:var(--s5);--focus:#1751ad;scroll-padding-block:95px}
+html.dark{--bg:#081918;--card:#102927;--soft:#18413d;--line:#2e4d4a;--ink:#edfaf6;--muted:#b4cfca;--accent:#83edd4;--focus:#ffda7a}
+body,header,.card{background-image:none}body{font-size:var(--base);line-height:1.85}h1{font-size:var(--title);font-weight:850}h2{font-size:1.18rem}h3{font-size:1.04rem}
+small,.sub{font-size:var(--small)}.card{box-shadow:var(--sh)}
+.top{height:70px}.logo{letter-spacing:0}.logo svg{width:33px}nav button{gap:9px}
+.skip{position:fixed;inset:6px 12px auto auto;z-index:100;background:var(--card);padding:var(--s3);border-radius:10px;transform:translateY(-160%)}
+.skip:focus{transform:none}
+:focus-visible:not(#root){outline:3px solid var(--focus)!important;outline-offset:2px;box-shadow:0 0 0 3px var(--card)!important}
+#root:focus{outline:none}button,a,summary,select,input{scroll-margin-block:24px}
+.heading{gap:var(--s2);margin-block-end:var(--s5)}.heading h1{margin-bottom:4px}
+:is(.card,.row,.flex,.quick,.dash,.test,.courseList,.courseBody,.dueLinks)>*{min-width:0}
+.dayHero{background:#044947;position:relative;isolation:isolate;overflow:hidden;color:#fff;border-radius:var(--rad);display:flex;align-items:center;justify-content:space-between;padding:var(--s5) clamp(16px,3vw,42px);gap:var(--s2)}
+.dayHero:before{content:'';position:absolute;inset:0;z-index:-1;background:repeating-radial-gradient(ellipse at 10% 125%,transparent 0 15px,#92ecd214 16px,transparent 17px),linear-gradient(115deg,#0b7867,transparent 70%);mask-image:linear-gradient(90deg,#000,transparent 85%)}
+.dayHero h1{margin:10px 0 0;font-size:clamp(1.38rem,2.1vw,1.9rem)}
+.dayHero small,.dayHero p{color:#cef3e9}.dayHero p{font-size:.94rem}
+.dayHero .btn{background:#ffda8b;color:#123432;margin-top:var(--s4);padding-inline:22px}
+.dial{flex:none;position:relative;width:clamp(145px,15vw,196px);aspect-ratio:1}
+.dial svg{display:block;width:100%}.dial>div{position:absolute;inset:0;display:grid;align-content:center;text-align:center;line-height:1.4}
+.dial b{font-size:2.5rem;font-weight:800}.dial span{font-size:.84rem;color:#c0f0e5}
+.dayStats{display:grid;align-content:center;padding:var(--s5);gap:var(--s3)}.streak{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap;color:var(--green);background:var(--soft);padding:var(--s3);border-radius:13px}
+.streak small{margin-inline-start:auto}.dueLinks{display:flex;flex-wrap:wrap;gap:var(--s3)}.dueLinks button{flex:auto;justify-content:space-between;gap:4px;font-size:14px}.dueLinks b{background:var(--soft);border-radius:8px;min-width:30px;padding:3px}
+.courseList{gap:var(--s4)}
+.courseList .subject{display:grid;grid-template-columns:1fr auto;gap:var(--s4);padding:var(--s5);text-align:start;border:1px solid var(--line);background:var(--card);align-items:center;justify-content:start}
+.courseList .subject:hover{border-color:var(--accent)}
+.courseIcon{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;color:var(--c);background:color-mix(in srgb,var(--c) 10%,white)}
+.courseArrow{grid-area:1/2;color:var(--accent)}.courseBody,.courseMeter{grid-column:1/-1;display:grid;gap:4px}.courseBody strong{font-size:1.04rem}.courseBody .sub{display:block;font-weight:450}
+.courseMeter .bar{height:5px;margin:0}.courseMeter .bar i{background:var(--accent)}.courseMeter small{font-weight:450}
+.dash.panels>div{max-height:none;overflow:visible}
+.panels .blankState{min-height:110px;background:var(--bg);border-radius:14px;padding:var(--s4);color:var(--muted)}
+.quick button,.coachNav button{border-radius:12px}.quick button{justify-content:center}
+.courseSwitch{margin-bottom:var(--s4);border-bottom:1px solid var(--line)}.courseSwitch>summary{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s2);font-size:.9rem}.courseSwitch summary span{margin-inline-start:auto;font-weight:500;color:var(--muted);font-size:var(--small)}
+.courseSwitch summary:after{content:'';width:7px;height:7px;transform:rotate(45deg);border:solid;border-width:0 2px 2px 0;margin:0 4px 5px}.courseSwitch[open] summary:after{transform:rotate(-135deg)}
+:is(.studyGuide,.financeGuide) .unitBody{border-inline-start:1px solid var(--line);font-size:1rem;line-height:2.1}
+:is(.studyGuide,.financeGuide) figure{background:var(--bg);color:var(--ink);border-radius:16px;border:1px solid var(--line);overflow:hidden}
+.unitBody figure.uxDiagram{padding:0;max-width:670px;margin:16px auto 25px}
+.uxDiagram>.row{padding:6px 14px;background:var(--soft);gap:4px}.uxDiagram button.link{font-size:.82rem}
+.unitBody figure.uxDiagram>img{display:block;background:#f7fbfa;margin:auto;width:100%;height:auto;max-width:600px;border:0;border-radius:0}
+.unitBody figure figcaption{display:block;padding:14px var(--s4);text-align:right;font-size:.91rem;line-height:2;color:var(--ink);background:var(--bg);margin:0}
+.unitBody figcaption>strong{display:block;color:var(--accent);font-size:.92rem}.expandFig{display:block;cursor:zoom-in;width:100%}
+.diagramRef{border-inline-start:3px solid var(--accent);padding-inline-start:12px}.diagramRef button{font-size:inherit}
+#paper{border:1px solid var(--line);border-radius:13px;overflow:hidden;gap:0;background:var(--bg)}
+#paper>.row{gap:4px;padding:4px 12px}#paper .flex{gap:9px}
+#paper .paper{border-radius:0;background:white}
+.paper[aria-busy=true]:before{content:'در حال دریافت سؤال…';position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);background:var(--bg)}
+.zoomHint{font-size:.85rem;width:100%;background:var(--soft);border-radius:10px}
+.option{min-height:52px!important}.option b{font-weight:750}
+.retryImage,.boot,.empty{padding:var(--s5);text-align:center;color:var(--ink)}.setupSteps{width:100%;accent-color:var(--accent);height:10px}
+body.timed *,body.timed *::before,body.timed *::after,body.timed dialog::backdrop,body.timed details::details-content{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+@media(min-width:1120px){body{padding-right:0}header nav{position:static;flex-direction:row;align-items:center;padding:0;height:auto;width:auto;border:none}.top .logo{position:static}.top:before{display:none}}
+@media(max-width:960px){.courseList{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:790px){.top{height:62px}header nav{border-radius:0;left:0;right:0;bottom:0;width:100%;margin:auto;background:var(--card);border:0;border-top:1px solid var(--line);box-shadow:0 -4px 16px #082e2809;padding:6px 5px max(6px,env(safe-area-inset-bottom))}header nav button{gap:2px;min-width:0!important}.today{gap:12px}.dayHero{min-height:185px}.dayStats{gap:5px;padding:12px 16px}.streak{padding:8px 10px}.dayStats h2{font-size:1rem}
+.test section.stack>.row:first-child{gap:6px;display:grid;grid-template-columns:1fr auto}.test section.stack>.row:first-child .flex{gap:6px}.test section.stack>.row:first-child .sub{flex-basis:100%}
+#paper .row,#paper .link,#paper .sub,#paper small{font-size:.8rem}
+.courseSwitch summary{font-size:.82rem}.heading{margin-bottom:10px}
+}
+@media(max-width:565px){
+.grid.courseList{grid-template-columns:minmax(0,1fr);gap:10px}
+.courseList .subject{grid-template-columns:auto minmax(0,1fr) auto;gap:8px 12px;padding:15px 12px;border-radius:16px}
+.courseList .courseBody{grid-column:2}.courseList .courseArrow{grid-column:3}.courseBody strong{font-size:.98rem;line-height:1.65}.courseBody .sub{font-size:.8rem}.courseMeter{grid-column:2/-1}.courseMeter small{display:none}.courseIcon{width:44px;height:48px;border-radius:13px}
+.dayHero{padding:16px 14px}.dayHero h1{font-size:1.21rem}.dayHero p{font-size:.82rem}.dayHero .btn{padding:8px 13px}.dial{width:35vw}.dial b{font-size:1.75rem}.dial span{font-size:.7rem}
+.test section.pad{padding:12px}.test section.stack{gap:12px}
+.uxDiagram>.row{padding:6px 10px}.unitBody figure figcaption{font-size:.88rem;padding:12px}
+}
+@container (max-width:300px){.dayHero,.dueLinks,.streak{flex-wrap:wrap}.dial,.courseArrow{display:none}.courseList .subject,.test section.stack>.row:first-child{display:flex;flex-wrap:wrap}.dayStats,.dayHero{padding:9px}.courseList .courseMeter{display:none}.top{height:auto}.dayHero *{overflow-wrap:anywhere}.courseList .courseBody{display:block}}
+/* Reflow also when a desktop layout is enlarged independently of its media width. */
+@media(min-width:791px){
+ header,main#root{container-type:inline-size}
+ @container (max-width:850px){
+  .top{flex-wrap:wrap;height:auto;min-height:68px;gap:6px;padding-block:7px}
+  header nav{order:3;flex-basis:100%;flex-wrap:wrap;justify-content:center;gap:4px}
+  header nav button{padding-inline:8px}
+  .dash.today,.dash.panels,.split.test{grid-template-columns:minmax(0,1fr)}
+  .courseList{grid-template-columns:repeat(2,minmax(0,1fr))}
+ }
+}
+:where(button,a,summary,select,input,textarea,[tabindex]){scroll-margin-block:90px}
+html{scroll-padding-block:75px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after,dialog::backdrop{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.grid>.stat:first-child{background:var(--soft);border:1px solid var(--line)}
+.grid>.stat:first-child b,#matchCount{font-size:1.38rem;color:var(--accent);font-weight:825}
+#matchCount{padding-inline:14px}
+@media(max-width:565px){.courseList .courseBody{grid-row:1}.courseList .courseIcon{grid-area:1/1}.courseList .courseMeter{grid-row:2}.courseList .subject{row-gap:10px}}
+
+.choices .option:disabled,#sample button:disabled{opacity:1;cursor:default}
+img[src^="figures/concept-"]{filter:url(#conceptGreen)}
+html.dark body img[src^="figures/concept-"]{filter:url(#conceptGreen) brightness(.93) contrast(1.03)}
