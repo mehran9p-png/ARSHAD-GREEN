@@ -5,7 +5,8 @@ function todayPanel(done,streak,review,cards,days,resume){
  const ticks=Array.from({length:40},(_,i)=>`<path d="M100 10v${i%5?4:8}" transform="rotate(${i*9} 100 100)" stroke="#90e8d0" opacity="${i%5?.46:.95}"/>`).join('');
  const date=new Intl.DateTimeFormat('fa-IR',{weekday:'long',month:'long',day:'numeric'}).format(new Date());
  const target=u.exam?'آزمونت در جریان است':left?'برنامهٔ امروزت':'هدف امروز کامل شد';
- const action=u.exam?'ادامهٔ آزمون':u.resume||u.unit!=null||u.history.length||Object.keys(u.read).length?'ادامهٔ مطالعه':'شروع مطالعه';
+ const action=u.exam?'ادامهٔ آزمون':left?(pathActive()?'ادامهٔ برنامه':'شروع برنامه'):'مرور یکپارچه';
+ if(!u.exam)resume=left?'startPath()':"go('review')";
  return `<section class="dash today">
  <div class="dayHero">
  <div><small>${date}</small><h1>${target}</h1>
@@ -19,7 +20,7 @@ function todayPanel(done,streak,review,cards,days,resume){
  <div><b>${fa(done)}</b><span>از ${fa(u.goal)} فعالیت</span></div></div></div>
  <div class="card dayStats"><div class="row wraps"><h2>روند مطالعه</h2>${link('تنظیم هدف',"go('planner')")}</div>
  <div class="streak">${ic('target',23)} <strong>${fa(streak)} روز پیاپی</strong><small>${days>0?fa(days)+' روز تا آزمون':''}</small></div>
- <div class="dueLinks">${link('مرور سؤال‌ها <b>'+fa(review)+'</b>',"filterBank(-1,-1,0,'due')")}${link('فلش‌کارت <b>'+fa(cards)+'</b>',cards?'flashStart(-1,-1,true)':"go('review')")}</div></div></section>`;
+ <div class="dueLinks">${link('همهٔ مرورها <b>'+fa(dueIDs().length)+'</b>',"go('review')")}${link('فلش‌کارت <b>'+fa(cards)+'</b>',cards?'flashStart(-1,-1,true)':"go('review')")}</div></div></section>`;
 }
 function jumpTo(id){
  const dest=document.getElementById(id);
