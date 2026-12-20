@@ -83,12 +83,12 @@ function dashboard(){
  const d=Object.keys(u.days[today()]||{}).length,streak=streakDays(),reviews=Q.filter(isDue).length,flashDue=due().length,last=u.history[0],days=daysLeft();
  const plan=getPlan(1),weak=plan.filter(x=>x.accuracy!==null&&x.accuracy<1).slice(0,3);
  const resume=u.exam?"go('test')":u.resume?`go('practice','${u.resume}')`:u.unit!=null?`go('unit',${u.unit})`:`go('unit',${firstTopic(u.last[0])})`;
- return todayPanel(d,streak,reviews,flashDue,days,resume)+`
- <div class="quick">${ch(ic('exam')+' آزمون جدید',"go('exam')") }${ch(ic('review')+' دفتر اشتباهات',"go('review')") }${!u.exam||u.exam.helpers?ch(ic('chart')+' فرمول و محاسبه','openTools()'):''}</div>
+ return todayPanel(d,streak,reviews,flashDue,days,resume)+(u.exam?'':routePanel(plan))+`
+ <div class="quick">${!u.exam?ch(ic('book')+' آخرین مطالعه',resume):''}${ch(ic('exam')+' آزمون جدید',"go('exam')") }${ch(ic('review')+' دفتر اشتباهات',"go('review')") }${!u.exam||u.exam.helpers?ch(ic('chart')+' فرمول و محاسبه','openTools()'):''}</div>
  ${coachNav()}
- <section class="dash panels"><div class="card pad"><div class="row wraps"><h2>برنامهٔ امروز</h2>${link('برنامهٔ کامل',"go('planner')")}</div>
+ <section class="dash panels"><div class="card pad"><div class="row wraps"><h2>تمرین مبحثی</h2>${link('برنامهٔ کامل',"go('planner')")}</div>
  <div id="dailyCard" aria-live="polite">${dailyCard(plan)}</div>
- ${days>0?'<details><summary>سهم تمرین‌های امروز</summary>'+plan.filter(t=>t.suggested).map(t=>unitRow(t,fa(t.suggested)+' تمرین')).join('')+'</details>':link('ساخت برنامه','setup()')}</div>
+ ${days>0?'<details><summary>توزیع پیشنهادی برای تمرین آزاد</summary>'+plan.filter(t=>t.suggested).map(t=>unitRow(t,fa(t.suggested)+' تمرین')).join('')+'</details>':link('ساخت برنامه','setup()')}</div>
  <div class="card pad"><h2>نیاز به تمرین بیشتر</h2>${weak.map(t=>unitRow(t,'دقت '+pct(t.accuracy,1))).join('')||`<div class="blankState"><p>${plan.some(t=>t.n>t.correct)?'داده کافی نیست. برای مقایسهٔ دقت، از هر مبحث دست‌کم ۵ سؤال متفاوت پاسخ بده.':'هنوز پاسخ غلطی در آخرین پاسخ‌ها نیست.'}</p></div>`}
  <hr><div class="row wraps"><b>آخرین آزمون</b>${last?link(esc(last.title)+' · '+percent(score(last.ids.map(id=>byId[id]),last.ans).p),`go('result','${last.id}')`):link('اولین آزمون را بساز',"go('exam')")}</div></div></section>
  <div class="row space"><h2>درس‌های من</h2>${link('همهٔ مباحث',"go('book')")}</div>${subjects()}
@@ -202,7 +202,7 @@ function financeLesson(t,qs,d,books=null){
  const paragraph=studyParagraph;
  const jump=n=>"jumpTo('guide"+n+"')";
  parts[0]=paragraph('از این مبحث '+fa(qs.length)+' سؤال در بانک '+ (study?S[q.s]:risk?'مدیریت سرمایه‌گذاری و ریسک':'مدیریت مالی')+' دارید.');
- let task=0;
+ let task=0,recIndex=0;
  const sub=s=>esc(s).replaceAll('  •  ','<br>').replaceAll('ᵈ','<sub>d</sub>').replaceAll('ᵖ','<sub>p</sub>').replaceAll('ᵉ','<sub>e</sub>').replaceAll('ᴸ','<sub>L</sub>').replaceAll('ᵁ','<sub>U</sub>');
  for(const line of studyBlocks(lines)){
   if(typeof line!=='string'){parts[k]+=line.html;continue}
@@ -217,7 +217,7 @@ function financeLesson(t,qs,d,books=null){
    }break;
    case '@':parts[k]+='<h4>'+studyInline(line.slice(1))+'</h4>';break;
    case '&':parts[k]+='<div class="relation localMath"><div dir="ltr">'+sub(a)+'</div>'+(b?paragraph(b):'')+'</div>';break;
-   case '^':parts[k]+='<details class="tryIt"><summary><strong>تمرین '+fa(++task)+'</strong><span dir="auto">'+studyInline(a)+'</span><small>مشاهدهٔ پاسخ</small></summary>'+paragraph(b)+'</details>';break;
+   case '^':parts[k]+='<details class="tryIt"><summary><strong>تمرین '+fa(++task)+'</strong><span dir="auto">'+studyInline(a)+'</span><small>مشاهدهٔ پاسخ</small></summary>'+paragraph(b)+recallButton('rec'+q.lessonId+'-'+recIndex++)+'</details>';break;
    case '>':parts[k]+='<p class="sample" dir="ltr">'+esc(line.slice(1))+'</p>';break;
    case ':':if(k!==2||line.startsWith('::')){
     const rows=tables[chartIndex++];
@@ -230,7 +230,7 @@ function financeLesson(t,qs,d,books=null){
    case '+':k=3;parts[k]+='<h3>'+fa(++j)+' ・ '+esc(line.slice(1))+'</h3>';break;
    case '!':k=4;parts[k]+='<div class="snare">'+link('آزمون '+fa(byId[a].y)+'، سؤال '+fa(byId[a].n),"go('practice','"+a+"')")+paragraph(b)+'</div>';break;
    case '*':k=5;parts[k]+=paragraph(line.slice(1));break;
-   case '?':k=6;parts[k]+=study?'<details class="selfCheck"><summary dir="auto">'+studyInline(a)+'</summary>'+paragraph(b)+'</details>':'<details class="recall"><summary dir="auto">'+studyInline(a)+'</summary><p dir="auto">'+studyInline(b)+'</p></details>';break;
+   case '?':k=6;parts[k]+=(study?'<details class="selfCheck"><summary dir="auto">'+studyInline(a)+'</summary>'+paragraph(b)+'</details>':'<details class="recall"><summary dir="auto">'+studyInline(a)+'</summary><p dir="auto">'+studyInline(b)+'</p></details>').replace('</details>',recallButton('rec'+q.lessonId+'-'+recIndex++)+'</details>');break;
    default:parts[k]+=paragraph(line);
   }
  }
