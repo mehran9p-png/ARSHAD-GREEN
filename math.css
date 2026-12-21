@@ -39,3 +39,22 @@
 .figureMath>div{padding:.6em;background:var(--bg);border-radius:12px;text-align:center}
 .figureMath .tm{font-size:1.1rem;margin-block:.32em;justify-content:center}
 :is(.financeGuide,.studyGuide) .studyTable th strong{color:inherit}
+.unitBody :is(.tryIt,.selfCheck,.recall) summary{line-height:2.18;overflow-wrap:anywhere}
+.unitBody .tryIt summary>span{margin-block:.28rem;unicode-bidi:isolate}
+.unitBody :is(.tryIt,.selfCheck,.recall) summary .tm{display:inline-flex}
+.unitBody :is(p,li,td,th,summary,h3,h4,figcaption) :is(.tm,bdi){margin-inline:.09em;max-inline-size:calc(100% - .22em)}
+.unitBody .tm:not(.fitted){vertical-align:middle}
+.unitBody :is(.examRef,.statLabel){white-space:nowrap;font:500 .97em vaz,sans-serif}
+.unitBody em{font-style:normal;font-weight:650}
+.unitBody .studyTable>.row>strong{min-width:0;overflow-wrap:anywhere}
+.unitBody .tm math mo[form=prefix]{font-style:normal}
+
+.unitBody .orderNames,.unitBody .termLabel{display:inline-block;white-space:nowrap;unicode-bidi:isolate}
+.unitBody .orderNames{font-size:.92em}
+.unitBody .mathWithStop{display:inline-flex;align-items:center;vertical-align:middle;max-width:100%;min-width:0}
+.unitBody .mathWithStop>span:first-child{min-width:0}
+.unitBody .mathWithStop>span>.tm{margin-inline-end:0}
+.unitBody .mathWithStop>span:last-child{flex-shrink:0}
+.tm msup>mo:last-child{font-size:1.24em}
+/* Keep the intrinsic width stable inside the shrink-to-fit punctuation box. */
+.unitBody .mathWithStop>span:first-child>.tm{margin-inline:0;max-inline-size:100%}

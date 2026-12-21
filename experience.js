@@ -244,7 +244,7 @@ function financeLesson(t,qs,d,books=null){
  }
  const figSrc=typeof i==='string'?i:(study?'study-'+i+'.svg':risk?'risk-'+i+'.svg':'finance-'+i+'.webp');
  const isWebp=figSrc.endsWith('.webp');
- const figW=isWebp?(typeof i==='string'?900:1200):600,figH=isWebp?(typeof i==='string'?520:660):420;
+ const figW=isWebp?(typeof i==='string'?900:1200):600,figH=figSrc==='math-08-limits-deriv.svg'?482:isWebp?(typeof i==='string'?520:660):420;
  parts[0]+=topicFigure(q.lessonId)+'<figure class="referenceFigure"><img width="'+figW+'" height="'+figH+'" src="figures/'+esc(figSrc)+'" alt="'+esc(alt)+'"><figcaption>'+studyInline(caption)+'</figcaption>'+figureMath(figSrc)+'</figure>';
  parts[1]=diagramLink(q.lessonId)+parts[1];
  parts[6]+=btn('تمرین '+fa(qs.length)+' سؤال همین مبحث '+ic('arrow'),"openTopic('"+q.id+"')");
@@ -332,7 +332,7 @@ const diagramExpressions={
  "math-08-limits-deriv.svg": [
   "−۱/۹",
   "(2x²+3)/(x−1)",
-  "m = lim f(x)/x • b = lim[f(x) − mx]"
+  "m = lim_{x→±∞} f(x)/x • b = lim_{x→±∞}[f(x) − mx]"
  ],
  "math-09-linear-systems.svg": [
   "(3−3t/2, 1+t/2, t)"

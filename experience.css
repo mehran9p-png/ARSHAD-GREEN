@@ -299,7 +299,7 @@ body[data-page=test] .option::after{content:none}
 :is(.financeGuide,.studyGuide) .wordDeck details{padding:10px 14px;background:var(--card);border-radius:12px;margin-bottom:8px}
 :is(.financeGuide,.studyGuide) :is(.stepList,.tryIt){padding:12px 16px;border-radius:14px;margin:16px 0;background:var(--bg);border:1px solid var(--line)}
 :is(.financeGuide,.studyGuide) .tryIt{border-inline-start:4px solid #d39a29}
-:is(.financeGuide,.studyGuide) .tryIt summary span{display:block;font-weight:500}
+:is(.financeGuide,.studyGuide) .tryIt summary>span{display:block;font-weight:500}
 :is(.financeGuide,.studyGuide) .tryIt small{color:var(--green)}
 :is(.financeGuide,.studyGuide) .tryIt[open] small{display:none}
 :is(.financeGuide,.studyGuide) .tryIt[open] p{padding-top:10px;border-top:1px solid var(--line)}
