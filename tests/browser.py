@@ -32,7 +32,7 @@ with sync_playwright() as pw:
  route('home');layout('desktop',True)
  assert p.locator('.subject').count()==8
  run("localStorage.setItem(key,'{oops')");p.reload()
- assert run('u.version===2')
+ assert run('u.version===3')
  run("u.last=[500,90];u.exam={ids:['missing']};save()");p.reload()
  assert run("u.exam===null&&u.last[0]===5")
  for bad in ['unknown','constructor','book/summary/99','lesson/-1/0','practice/__proto__','test']:
@@ -75,8 +75,9 @@ with sync_playwright() as pw:
   restore(data);assert run("u.notes['l5-0']==='یادداشت <مهم>'")
  old={**backup,'notes':{'l5-0':'قبلی'}}
  for prop in ('version','goal','target','reviews','confidence'):old.pop(prop,None)
- restore(json.dumps(old));assert run("u.notes['l5-0']==='قبلی'&&u.version===2")
+ restore(json.dumps(old));assert run("u.notes['l5-0']==='قبلی'&&u.version===3")
  legacy_v2={k:v for k,v in backup.items() if k not in ('resume','unit','focus')}
+ legacy_v2['version']=2
  restore(json.dumps(legacy_v2))
  assert run("u.focus.length===0&&u.notes['l5-0']==='یادداشت <مهم>'&&u.stars['1395-64']")
  restore(json.dumps(backup));assert run("u.notes['l5-0']==='یادداشت <مهم>'")
@@ -159,7 +160,7 @@ with sync_playwright() as pw:
    p.locator('dialog .link').click();p.reload();assert run("!modal.open")
    run("setup()")
   p.fill('#when','2035-12-01');p.locator('dialog .btn').click()
-  p.fill('#daily','12');p.locator('dialog .btn').click()
+  p.fill('#daily','12');p.fill('#duration','36');p.locator('dialog .btn').click()
   p.locator('dialog input').first.check();p.locator('dialog .btn').click()
   p.wait_for_function("page==='planner'")
   assert run("localStorage.getItem('taraz-intro-v1')==='1'")

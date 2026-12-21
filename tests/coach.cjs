@@ -72,13 +72,13 @@ console.log('PASS 60s average, >2x 190s, fast correct 4, slow wrong 1, timeout t
 vm.runInNewContext(fs.readFileSync('pwa.js','utf8'),{window:{isSecureContext:true},location:{protocol:'file:'},get navigator(){throw Error('file mode accessed service worker')}});
 console.log('PASS file protocol guard in JS VM without service worker access');
 vm.runInContext(`
-const oldState={...restoreData({}),focus:[5,3],resume:qs[4].id,unit:qs[4].lessonId,dark:true,goal:17,target:'2030-10-20',
+const oldState={...restoreData({}),version:2,focus:[5,3],resume:qs[4].id,unit:qs[4].lessonId,dark:true,goal:17,target:'2030-10-20',
  notes:{[qs[0].id]:'متن قدیمی','l5-0':'یادداشت درس'},ans:{[qs[1].id]:1},stars:{[qs[2].id]:true},confidence:{[qs[1].id]:'guess'},
  days:{'2026-11-28':{[qs[1].id]:2}},last:[5,0],reviews:{[qs[1].id]:{stage:2,due:'2030-01-01'}},
  read:{'5-0-0':true},cards:{'5-0-0':{date:now,level:2}},history:[{...e,spent:undefined}],exam:{...e,spent:undefined,finished:undefined,id:String(now+720000),end:now+1320000}};
 const oldParsed=cloneState(oldState);
-check.deepEqual(cloneState(restoreData(oldParsed,true)),oldParsed);
-check.equal(timingView(oldParsed.history[0]),'');
+check.deepEqual(cloneState(restoreData(oldParsed,true)),{...oldParsed,version:3});
+check.match(timingView(oldParsed.history[0]),/ثبت نشده/);
 const local=cloneState(oldParsed),remote=cloneState(oldParsed);
 local.dark=false;remote.reasons={['b'+qs[2].id]:3};
 remote.exam.spent={[ids[0]]:1500};

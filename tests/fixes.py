@@ -37,6 +37,22 @@ with sync_playwright() as pw:
  print('PASS incomplete intro reload and explicit skip, امار 220/220 math items, آأإئؤ, −۳۳٫۳۳٪')
  p.fill('#search','');p.select_option('#type','disputed')
  notes=json.loads((root/'data/notes.json').read_text())
+ assert run("pool.length===0&&!$('.solution,.dispute,.questions')") 
+ assert all(note not in p.inner_text('main') for note in notes.values())
+ p.select_option('#type','all')
+ first=next(iter(notes))
+ run("id=>move(pool.findIndex(q=>q.id===id))",first)
+ assert not p.locator('.dispute,.solution').count()
+ run("pick(1)")
+ assert notes[first] in p.inner_text('.solution .dispute')
+ p.select_option('#type','disputed')
+ assert run("pool.map(q=>q.id)")==[first]
+ unattempted=list(notes)[1]
+ p.fill('#search',unattempted)
+ assert run("pool.length===0&&!$('.solution,.dispute,.questions')")
+ p.fill('#search','')
+ run("ids=>{for(const id of ids)saveAnswer(byId[id],1);save();render()}",list(notes)[1:])
+ print('PASS dispute filter hides unanswered IDs and exact search, then admits only the submitted ID')
  assert len(notes)==116 and set(run("pool.map(q=>q.id)"))==set(notes)
  assert all('کلید مشکوک' in notes[qid] for qid in ('1405-158','1405-162'))
  assert run('NOTES')==notes
@@ -78,6 +94,7 @@ with sync_playwright() as pw:
  print('PASS exact dispute filter, 116/116 hidden before reveal, matching text in 116/116 solutions and 116/116 graded exam reviews')
  p.goto(url+'#stats');p.wait_for_selector('.removeExam')
  backup=run("JSON.parse(localStorage.getItem(key))")
+ backup['version']=2
  for k in ['focus','resume','unit']:backup.pop(k,None)
  backup['notes']={'1400-1':'پشتیبان قدیمی'}
  def restore(data,confirm=False):
@@ -89,7 +106,7 @@ with sync_playwright() as pw:
   assert run("x=>{try{restoreData(x,true);return false}catch{return true}}",bad)
   restore(bad);assert run("!u.notes['1400-1']")
  restore(backup,True)
- assert run("u.notes['1400-1']==='پشتیبان قدیمی'&&u.history.length===1&&u.version===2")
+ assert run("u.notes['1400-1']==='پشتیبان قدیمی'&&u.history.length===1&&u.version===3")
  for selector,check in [('.removeExam','u.history.length===0'),('.resetProgress','!Object.keys(u.ans).length&&!Object.keys(u.notes).length&&!u.exam')]:
   before=run("localStorage.getItem(key)")
   p.once('dialog',lambda d:d.dismiss());p.locator(selector).first.click()
@@ -121,9 +138,9 @@ with sync_playwright() as pw:
  assert run("u.cards['5-1-0'].date===calendarStart(1)")
  run("flashStart(5,0,true)");p.wait_for_function("page==='flash'")
  run('rate(2)')
- assert run("u.cards['5-0-0'].date===calendarStart(5)")
+ assert run("u.cards['5-0-0'].date===calendarStart(4)&&u.cards['5-0-0'].fsrs.interval===4")
  assert not errors,errors
- print('PASS legacy late-hour due today, midnight for new flashcard and next 5-day interval, no browser errors')
+ print('PASS legacy late-hour due today, midnight for new flashcard and FSRS 4-day interval, no browser errors')
  old_url=os.getenv('TARAZ_V2_URL')
  if old_url:
   old=browser.new_page()
@@ -141,7 +158,7 @@ with sync_playwright() as pw:
   dest.locator('input[type=file]').set_input_files(dict(name='old.json',mimeType='application/json',buffer=original))
   dest.wait_for_function("u.exam!==null")
   dest.reload()
-  assert dest.evaluate("JSON.parse(JSON.stringify(u))")==json.loads(original)
+  assert dest.evaluate("JSON.parse(JSON.stringify(u))")==dict(json.loads(original),version=3)
   dest.close()
   print('PASS real v2 export from preceding release imported in new context including answers, notes, history, active exam, flags, timer and position')
 

@@ -57,7 +57,7 @@ const subs=evaluate('config.subjects'),plan=st.studyPlan([{count:10,subject:subs
 assert.equal(plan[0].suggested,20);assert.equal(plan[1].suggested,10);
 const good=JSON.parse(evaluate('JSON.stringify(u)'));
 const old={...good,ans:{'1400-1':1}};delete old.version;delete old.confidence;delete old.reviews;
-assert.equal(ctx.restoreData(old,true).version,2);
+assert.equal(ctx.restoreData(old,true).version,3);
 assert.equal(ctx.restoreData(old,true).ans['1400-1'],1);
 for(const invalid of [null,[],{}, {...good,last:[999,0]}, {...good,version:5},{...good,ans:{'bad':4}},{...good,exam:{ids:['bad']}}])assert.throws(()=>ctx.restoreData(invalid,true));
 assert.deepEqual([...ctx.restoreData({...good,last:[8,7]}).last],[5,0]);

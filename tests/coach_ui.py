@@ -78,7 +78,7 @@ with sync_playwright() as pw:
  route('stats')
  with p.expect_download() as out:run('backup()')
  raw=out.value.path().read_bytes()
- assert json.loads(raw)['version']==2
+ assert json.loads(raw)['version']==3
  p.once('dialog',lambda d:d.accept());p.locator('.resetProgress').click()
  assert run("!u.attempts&&!u.reasons&&!u.deferred")
  p.once('dialog',lambda d:d.accept())
