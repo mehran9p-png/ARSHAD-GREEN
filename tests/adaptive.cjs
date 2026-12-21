@@ -2,7 +2,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 process.chdir(__dirname+'/..');
 const ctx=vm.createContext({console,check:assert,document:{querySelector(){return{}}},window:{},localStorage:{getItem(){return null}},setInterval(){}});
-for(const name of ['config','bank','lib/progress','lib/study','lib/timing','lib/coach','features','lessons','experience','path','mock','studio','app']){
+for(const name of ['math','config','bank','lib/progress','lib/study','lib/timing','lib/coach','features','lessons','experience','path','mock','studio','app']){
  let s=fs.readFileSync(name+'.js','utf8');
  if(name==='app')s=s.slice(0,s.indexOf('const views='));
  vm.runInContext(s,ctx,{filename:name});

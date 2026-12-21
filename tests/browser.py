@@ -84,10 +84,11 @@ with sync_playwright() as pw:
  print('PASS routes, localStorage recovery, backup download, corrupt/incomplete/legacy/current imports, notes, Anki, search and review')
  route('exam')
  for year,minutes,count in run('config.years.map(y=>[y.year,y.minutes,countYear(y.year)])'):
+  if 1402 <= year <= 1405: assert minutes == 150
   run("year=>{startYear(year);modal.close()}",year)
   assert run('[pending.t,pending.ids.length]')==[minutes,count]
  run('startYear(1402)');p.locator('#modal .btn').click();p.wait_for_selector('#timer')
- assert run("u.exam.t===145&&!u.exam.helpers&&!document.querySelector('iframe')")
+ assert run("u.exam.t===150&&!u.exam.helpers&&!document.querySelector('iframe')")
  run("openTools();setConfidence('guess');pick(1);pick(0)")
  assert run("!modal.open&&!Object.keys(u.exam.ans).length&&!Object.keys(u.exam.confidence).length")
  run("setConfidence('sure');pick(answer(pool[0]));mark(pool[0].id);move(1);setConfidence('guess');pick(answer(pool[1])%4+1)")
@@ -181,7 +182,16 @@ with sync_playwright() as pw:
     assert p.locator(legacy).count()==3
     assert run("""([sel,i])=>[...document.querySelectorAll(sel)].every((el,j)=>{
      const [front,back]=Lessons[lessonNames[i]].cards[j]
-     return !el.open && el.querySelector('summary').textContent===front && el.querySelector('p').textContent===back
+     // Reconstruct the exact pre-typesetting text, including operands and separators.
+     function original(part){
+      const target=el.querySelector(part).cloneNode(true)
+      for(const box of target.querySelectorAll('.tm')){
+       if(!box.querySelector('math')||!box.textContent.trim()) throw Error('empty expression')
+       box.replaceWith(box.dataset.expr)
+      }
+      return target.textContent
+     }
+     return !el.open && original('summary')===front && original('p')===back
     })""",[legacy,i])
     if expanded:
      expected=['این مبحث چه می‌گوید','مفاهیم اصلی','فرمول‌ها و روابط','مثال حل‌شده','دام‌های کنکوری','جملات کلیدی','خودت را بسنج','برای مطالعهٔ بیشتر']
