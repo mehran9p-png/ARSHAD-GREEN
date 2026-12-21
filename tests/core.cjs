@@ -4,7 +4,7 @@ process.chdir(__dirname+'/..');
 const load=file=>fs.readFileSync(file,'utf8');
 const data=JSON.parse(load('data/bank.json'));
 const ctx=vm.createContext({console,document:{querySelector(){return{};}},window:{},localStorage:{getItem(){return null}},setInterval:()=>{}});
-for(const path of ['config','bank','lib/finance','lib/study','lib/progress','features','app']){
+for(const path of ['math','config','bank','lib/finance','lib/study','lib/progress','features','app']){
  const src=load(path+'.js');
  vm.runInContext(path==='app'?src.slice(0,src.indexOf('const views=')):src,ctx,{filename:path});
 }

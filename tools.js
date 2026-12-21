@@ -42,7 +42,7 @@ function formulas(chosen){
   if(chosen!==i)return;
   button.className='active';
   if(!saved.has(i)){
-   const box=el('div'),out=el('output');box.append(el('h2',name),el('code',formula),el('p',help));
+   const box=el('div'),out=el('output');const code=el('code');code.innerHTML=TarazMath.prose(formula.replaceAll('   ·   ',' • '),true);box.append(el('h2',name),code,el('p',help));
    fields(box,spec,out,v=>f.run(i,v));box.append(out);saved.set(i,box);
   }
   area.append(saved.get(i));

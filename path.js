@@ -11,7 +11,7 @@ lessonNames.forEach((name,unit)=>{
    tips.set(id,{id,unit,title:name,type:'جملهٔ کلیدی',front,back});
   }
   if(!['?','^'].includes(line[0]))continue;
-  const at=line.indexOf('|'),id='rec'+unit+'-'+index++;
+  const at=line.replace(/`[^`]+`/g,v=>' '.repeat(v.length)).indexOf('|'),id='rec'+unit+'-'+index++;
   prompts.set(id,{id,unit,title:name,type:line[0]==='?'?'خودآزمایی':'تمرین درسنامه',front:line.slice(1,at),back:line.slice(at+1)});
  }
 });

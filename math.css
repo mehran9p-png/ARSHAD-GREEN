@@ -1,0 +1,41 @@
+@font-face{font-family:TarazMath;src:url(math.ttf) format("truetype");font-display:swap}
+.tm{
+ display:inline-flex;direction:ltr;unicode-bidi:isolate;vertical-align:middle;
+ align-items:center;justify-content:flex-start;flex-wrap:wrap;
+ max-inline-size:100%;min-inline-size:0;box-sizing:border-box;
+ column-gap:.15em;row-gap:.35em;padding-block:.17em;line-height:1.25;
+ color:inherit;font-size:1.025em;letter-spacing:normal;white-space:normal;
+}
+.tm math{font-family:TarazMath,math,serif;font-style:normal;font-weight:400;
+ font-size:1em;math-style:normal;direction:ltr;flex:none;line-height:normal;
+ overflow-wrap:normal;word-break:normal;white-space:nowrap}
+.tm mtext{font-family:inherit}
+.tm mfrac{padding-inline:.07em}
+.tm :is(msup,msub,msubsup,munder,munderover) mfrac{math-style:compact}
+.tm mtable{margin-inline:.15em}
+.tm mtd{padding:.14em .36em;text-align:center}
+.unitBody .relation>div[dir=ltr]{min-inline-size:0;max-inline-size:100%;line-height:1.4}
+.unitBody .relation>div[dir=ltr] .tm,code .tm{justify-content:center;margin-block:.3em;font-size:1.1em}
+.unitBody .relation>div[dir=ltr] .tm + br{display:block}
+.unitBody .relation>div[dir=ltr] .tm + br + .tm{margin-top:.55em}
+:is(.financeGuide,.studyGuide) .relation:has(.tm):not(.compareBox){border:1px solid color-mix(in srgb,var(--accent) 20%,transparent);padding-inline:clamp(10px,3vw,22px)}
+.unitBody .relation:has(.tm)>p{border-top:1px solid color-mix(in srgb,currentColor 13%,transparent);padding-top:.65em;margin-block-start:.7em}
+:is(.unitBody,.reading,.flash,.memory) :is(p,span,summary,td,li,strong,h3):has(.tm){min-width:0}
+@media(max-width:500px){.unitBody .relation>div[dir=ltr] .tm{font-size:1em}}
+@media print{.tm{break-inside:avoid}}
+.tm mfrac>mrow{math-style:normal}
+.tm mtext[dir=rtl]{font-family:vaz,Tahoma,sans-serif}
+.tm mrow>mo:first-child{margin-inline-start:.03em}
+.tm math:has(mfrac){margin-block:.1em}
+.tm :is(msup,msub,msubsup) mfrac>mrow{font-size:1.08em}
+.tm.fitted{inline-size:100%}
+.mobileLabel{display:none}
+@media(max-width:650px){
+ :is(.financeGuide,.studyGuide) .multi td:has(.mobileLabel):before{content:none}
+ :is(.financeGuide,.studyGuide) .multi .mobileLabel{display:block;font:13px vaz;color:var(--muted);text-align:right;direction:rtl}
+}
+.figureMath{margin-top:.55em;text-align:start}
+.figureMath>summary{color:var(--accent);font:600 .95rem/2 vaz;cursor:pointer}
+.figureMath>div{padding:.6em;background:var(--bg);border-radius:12px;text-align:center}
+.figureMath .tm{font-size:1.1rem;margin-block:.32em;justify-content:center}
+:is(.financeGuide,.studyGuide) .studyTable th strong{color:inherit}

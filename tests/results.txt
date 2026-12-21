@@ -1,26 +1,25 @@
-Taraz Adaptive / progress v3 / 76518c8b1570
-Final run · 17 suites. Separate processes, audit and browser rerun individually after concurrent timeouts.
+Taraz Math 49  /  be7be2d8f162  /  20 suites
 
---- core.cjs ---
+--- core.cjs | exit 0 ---
 PASS actual player labels, highlighted options, original key digest and 8600 score cases for 1720 questions
 PASS bidirectional مساله / مسئله and امار, all 220 math questions
 PASS search, intervals, clock, goal allocation, all-year grading, backup validation and v1 migration
 PASS financial calculators, zero-coupon duration/convexity, IRR domain, scenario weights
 
---- coach.cjs ---
+--- coach.cjs | exit 0 ---
 PASS 20 wrong, top cause 10/20, topic 14/20, weekly counts, repeats, legacy unknown and retry
 PASS 49 neutral topics, coverage 5/N, accuracy 2/5, 12 days, priorities 91.43 vs 63, quotas 6/4, readiness and forecast guards
 PASS 60s average, >2x 190s, fast correct 4, slow wrong 1, timeout tail 2, old records and deadline cap
 PASS file protocol guard in JS VM without service worker access
 PASS old v2 answers, both note types, cards, SRS, days, settings, flags, old results, active exam, additive merge
 
---- compare.py ---
+--- compare.py | exit 0 ---
 PASS unique key-summary columns, 716C, 0 pending keys, 27 historical notes match remaining.csv plus two flagged returns and 87 freeze alerts (116 total)
 PASS approved solution IDs: 107 baseline notes: 27
 PASS previous release SHA256 2b2c1738a33c6d8ee471979756976ed46550c803966cf27acc4ecfad9553546d
 PASS 1720/1720 ID, number, booklet, crop and option identical. Expected changes only. All referenced page files byte-identical.
 
---- arithmetic.py ---
+--- arithmetic.py | exit 0 ---
 0 1405-41 40
 1 1405-42 6
 2 1405-43 0.0
@@ -552,25 +551,25 @@ PASS 1720/1720 ID, number, booklet, crop and option identical. Expected changes 
 528 1395-249 0.4
 529 1395-250 2700.0
 
---- images.py ---
+--- images.py | exit 0 ---
 PASS all image files decoded, PDF signatures, page references, crop bounds and year/subject groups: 88 {'.webp': 272, '.pdf': 10, '.jpg': 2}
 
---- revision.py ---
+--- revision.py | exit 0 ---
 PASS raw keyOption SHA256 57d61fde7ef970a54d20ba95449ae94f532e883983da239463082743e673cc55 held 0
 PASS solution floors A90 B65 C40, topics and CSV, 49 lessons, 147 cards, 825452 art bytes
 PASS 530 arithmetic and symbolic probes against recorded run. Not a proof of full solution correctness.
 
---- lesson_audit.py ---
+--- lesson_audit.py | exit 0 ---
 PASS lesson_audit (49 topics, 340/1366, light/dark, images, links, contrast, zero overflow/errors/external)
 
---- browser.py ---
+--- browser.py | exit 0 ---
 PASS routes, localStorage recovery, backup download, corrupt/incomplete/legacy/current imports, notes, Anki, search and review
 PASS annual and custom exams, flags, clearing, persisted deadline, grading, timeout, print DOM and tool settings
 PASS Chromium 156.0.8078.79 RTL, desktop 1366 and mobile 390/340, dark mode, goal, formulas, English, crops, zoom, no page errors
 PASS all 49 units, 147 original cards, 14 extended lessons with separate interactive quizzes and bank links
 PASS onboarding, skip, focus, dashboard, units, question links, plan vs CSV, keyboard, themes, three digit sets, three widths
 
---- fixes.py ---
+--- fixes.py | exit 0 ---
 PASS incomplete intro reload and explicit skip, امار 220/220 math items, آأإئؤ, −۳۳٫۳۳٪
 PASS dispute filter hides unanswered IDs and exact search, then admits only the submitted ID
 PASS two real tabs, answer and note then theme, active exam and response preserved with storage listener detached on stale tab
@@ -580,18 +579,18 @@ PASS malformed and partial data archived byte-for-byte, warnings, valid answers 
 PASS legacy late-hour due today, midnight for new flashcard and FSRS 4-day interval, no browser errors
 PASS real v2 export from preceding release imported in new context including answers, notes, history, active exam, flags, timer and position
 
---- coach_ui.py ---
+--- coach_ui.py | exit 0 ---
 PASS cold start and skips, one-touch practice and exam reasons, two tabs, timer across reload and tab close, optional v2 fields, reset and reimport
 PASS six routes, 340/390/1440, light and dark, reduced motion, 49 topics, no overflow or page errors
 
---- offline.py ---
-PASS install 76518c8b1570 510 assets 48551902 bytes 5820 ms local Chromium
+--- offline.py | exit 0 ---
+PASS install be7be2d8f162 514 assets 49153164 bytes 6873 ms local Chromium
 PASS offline reload, unseen page, practice and cause, timed test, recovery, result and tools iframe
 PASS version notification, no silent change on reload, explicit switch and identical localStorage
 BLOCKED file:// navigation by managed Chromium (ERR_BLOCKED_BY_ADMINISTRATOR)
 PASS browser without service worker
 
---- audit.py ---
+--- audit.py | exit 0 ---
 PASS midnight, leap day, unchanged deadline, automatic submission, 2 blanks, confidence after answering in exam
 PASS finish from stale tab keeps latest answer, flag and confidence
 PASS valid leap target, 5-digit year rejected in both forms, keyboard file chooser and focus, manual theme and practice confidence
@@ -601,7 +600,7 @@ PASS 200% CSS zoom, 16 routes at 1280, 390 and 340
 PASS 4000 practice + 2000 exam records, all 1720 answers, strict restore, goal 500, time cap 480 to year 9999
 PASS /taraz/ manifest, scope, one bank transfer, offline launch, update blocked in exam and home, cancel then accept
 
---- study_system.py ---
+--- study_system.py | exit 0 ---
 PASS content, key and solution hashes
 PASS 536 prompt references, 11 complete annual exams, 10 mixed papers with 8 contiguous dispute-free blocks
 PASS day plan saved order, reload, correct, wrong and guess, unique daily credit
@@ -610,22 +609,35 @@ PASS simulation, no hints, jumping, timed reload, export/import active attempt, 
 PASS additive multi-tab merge and strict rejection of invalid references
 PASS light/dark 340,390,1280, offline reload including post-exam review
 
---- studio.cjs ---
+--- studio.cjs | exit 0 ---
 PASS budget 98 slots, deficit 52 [32,82], target pressure and review priority, 49 units, 53 key points
 PASS daily streak, Saturday boundary, coverage badges, exactly two forced repeats, scores -33.333 to 100 and 3-day evidence floor
 PASS active v2 -> v3, v3 all fields, strict invalid data and independent changes in two tabs
 
---- studio_ui.py ---
+--- studio_ui.py | exit 0 ---
 PASS offline 63 minutes, 21 slots, 1559 deficit, tip48-0 1 to 4 days, weekly goal 132, exact v3 file round-trip
 PASS no external requests, timed exam motion off, 150 clean questions, low-evidence range suppressed
 
---- adaptive.cjs ---
+--- adaptive.cjs | exit 0 ---
 PASS FSRS-4.5 vector four grades, leap day, delay, wrong/guess and 53 stable key points in one queue
 PASS weekly calendar, 32 horizons, zero-day and saturation; 9 due -> 6 slots, 3 still queued
 PASS 50 seeded exam pairs, 49 proportional quotas per paper, exact stored replay and 8 repeat counts, missing timing
 PASS sparse suppression and full coach bounds on synthetic 1720/1720: 95 100 2310 2400
 
---- adaptive_ui.py ---
+--- adaptive_ui.py | exit 0 ---
 PASS weekly inputs, offline reading, key-point and question grades in existing queue
 PASS 8 repeat disclosures, seed replay after progress change, exact v3 restore including FSRS/calendar/reading/seed; no external requests
 PASS recovery of stale #test immediately after timeout with exactly one result
+
+--- math_parser.cjs | exit 0 ---
+PASS example notation, bounds, nested exponents, matrices, vectors, conditional probability, safe mixed Persian and English
+
+--- math_coverage.py | exit 0 ---
+Counts {'count': 5713, 'raw': 0, 'width': 0, 'extra': 128, 'small': 2, 'exerciseMath': 483}
+PASS all 49 units, 332 exercises, 1720 solutions, summaries, mobile geometry, required MathML structures
+
+--- math_offline.py | exit 0 ---
+PASS live baseline -> new worker with explicit acceptance, all progress bytes preserved
+PASS offline ready after transient 503, validated 514 assets 49153164 bytes
+PASS offline mobile, local font, real fractions and matrices after reload
+PASS 1402–05 annual previews, annual and mock starts, 150 eligible questions, 9,000,000 ms, deadline preserved

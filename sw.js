@@ -10,16 +10,26 @@ async function broadcast(state){
  const tabs=await clients.matchAll({includeUncontrolled:true,type:'window'});
  tabs.filter(t=>t.url.startsWith(scope)).forEach(t=>t.postMessage({type:'taraz-status',...state}));
 }
+// Bound both headers and body download. A hung response must never
+// leave installation waiting forever. Verification precedes publication.
+async function download(url,cache='no-store',asJSON=false){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);
+ try{
+  const r=await fetch(url,{cache,signal:controller.signal});
+  if(!r.ok||r.redirected)throw Error('bad response');
+  if(asJSON)return await r.json();
+  const digest=await crypto.subtle.digest('SHA-256',await r.clone().arrayBuffer());
+  return [r,Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('')];
+ }finally{clearTimeout(timer)}
+}
 async function prepare(){
  const before=await getState(),start=Date.now();
- const response=await fetch(scope+'offline-list.json',{cache:'no-store'});
- if(!response.ok)throw Error('release list');
- const {files,version,size}=await response.json();
+ const {files,version,size}=await download(scope+'offline-list.json','no-store',true);
  if(!/^[a-f0-9]{12}$/.test(version)||!files['index.html'])throw Error('invalid release');
  if(before.active===version||before.pending===version)return before;
  const target=await caches.open(prefix+version);
  const source=before.active?await caches.open(prefix+before.active):null;
- const jobs=Object.entries(files);
+ const jobs=Object.entries(files),total=jobs.length;let done=0;
  const copy=async()=>{
   while(jobs.length){
    const [path,hash]=jobs.pop(),url=new URL(path,scope).href;
@@ -28,21 +38,22 @@ async function prepare(){
    if(source&&before.hashes?.[path]===hash)r=await source.match(url);
    if(!r){
     // Reuse the first page load only if the bytes match this release.
-    for(const cache of before.active?['no-store']:['force-cache','no-store']){
-     r=await fetch(url,{cache});
-     if(r.ok&&!r.redirected){
-      const digest=await crypto.subtle.digest('SHA-256',await r.clone().arrayBuffer());
-      const hex=Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('');
-      if(hex===hash)break;
-     }
-     if(cache==='no-store')throw Error(path);
+    for(let attempt=0;attempt<3;attempt++){
+     try{
+      const [file,hex]=await download(url,!before.active&&!attempt?'force-cache':'no-store');
+      if(hex===hash){r=file;break}
+     }catch{}
+     if(attempt<2)await new Promise(resolve=>setTimeout(resolve,250*(attempt+1)));
     }
+    if(!r)throw Error(path);
    }
    await target.put(url,r);
+   if(++done%25===0&&!before.active)await broadcast({progress:done,total});
   }
  };
- try{await Promise.all(Array.from({length:5},copy))}
- catch(err){jobs.length=0;await caches.delete(prefix+version);throw err}
+ const workers=Array.from({length:5},()=>copy().catch(e=>{jobs.length=0;throw e}));
+ const results=await Promise.allSettled(workers),failed=results.find(x=>x.status==='rejected');
+ if(failed){await caches.delete(prefix+version);throw failed.reason}
  const state=before.active?{...before,pending:version,nextHashes:files,nextSize:size}:
   {active:version,hashes:files,size,ms:Date.now()-start};
  await setState(state);
@@ -53,10 +64,15 @@ let checking;
 function check(){return checking??=prepare().finally(()=>{checking=null})}
 const status=({active,pending,size,ms})=>({active,pending,size,ms});
 self.addEventListener('install',event=>event.waitUntil(check()));
-self.addEventListener('activate',event=>event.waitUntil(clients.claim()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+ await clients.claim();
+ await broadcast(status(await getState()));
+})()));
 self.addEventListener('message',event=>event.waitUntil((async()=>{
  const type=event.data?.type;
- if(type==='taraz-check'){
+ if(type==='taraz-status-request'){
+  event.source.postMessage({type:'taraz-status',...status(await getState())});
+ }else if(type==='taraz-check'){
   const state=await getState();
   if(state.active)event.source.postMessage({type:'taraz-status',...status(state)});
   try{await broadcast(status(await check()))}catch{if(!state.active)await broadcast({failed:true})}
