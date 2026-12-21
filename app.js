@@ -10,7 +10,7 @@ function toast(t){$('#toast').textContent=t;$('#toast').style.display='block';cl
 function save(){persistProgress();tools()}
 function earn(id,x){
  const day=u.days[today()]??={};if(day[id])return;day[id]=x;
- if(Object.keys(day).length===u.goal)setTimeout(()=>toast('هدف امروز کامل شد. آفرین!'),350);
+ if(Object.keys(day).length===dailyLimit())setTimeout(()=>toast('هدف امروز کامل شد. آفرین!'),350);
  else if(Object.keys(day).length===1&&streakDays()%7===0)toast(fa(streakDays())+' روز مطالعهٔ پیوسته!');
 }
 function tools(){
@@ -30,6 +30,13 @@ const navs=[['home','خانه'],['book','درسنامه'],['bank','بانک سؤ
 let page='';
 function go(name,...args){const h=[name,...args].join('/');if(location.hash==='#'+h){render();window.scrollTo(0,0)}else location.hash=h}
 function render(){
+ // A reload may retain the old fragment when the deadline fires between
+ // writing the result and the browser committing the new location.
+ if(!u.exam&&location.hash==='#test'){
+  const last=u.history[0];
+  if(last&&last.finished>=last.end&&Date.now()>=last.finished&&Date.now()-last.finished<15000)
+   history.replaceState(null,'','#result/'+last.id);
+ }
  if(modal.open)modal.close();let [name,...a]=location.hash.slice(1).split('/');if(!Object.hasOwn(views,name))name='home';if((name==='lesson'&&(!/^\d+$/.test(a[0])||!/^\d+$/.test(a[1])||!L[+a[0]]?.[+a[1]]))||
 (name==='book'&&a[1]!==undefined&&(!/^\d+$/.test(a[1])||!L[+a[1]]))||
 (name==='practice'&&!Object.hasOwn(byId,a[0]))||
@@ -42,7 +49,7 @@ if(u.exam&&Date.now()>=u.exam.end){finish();return}
 if(name==='bank'&&page!=='bank'&&page==='test')idx=0;
 if(page==='test'&&name!=='test')pauseViewing();
 page=name;
- tools();$('#nav').innerHTML=navs.map(([k,t])=>ch(ic(k)+t,`go('${k}')`,k===({unit:'book',lesson:'book',test:'exam',answers:'exam',result:'exam',practice:'bank',flash:'review',session:'review',planner:'home',mastery:'home',mistakes:'review'}[name]||name)?'on':'')).join('');
+ tools();$('#nav').innerHTML=navs.map(([k,t])=>ch(ic(k)+t,`go('${k}')`,k===({unit:'book',lesson:'book',test:'exam',answers:'exam',result:'exam',practice:'bank',flash:'review',session:'review',weekly:'home',planner:'home',mastery:'home',mistakes:'review'}[name]||name)?'on':'')).join('');
  try{root.innerHTML=views[name](...a);if(name==="unit"&&root.querySelector(".unitBody"))root.insertAdjacentHTML("afterbegin",courseNav(u.last[0],u.unit));enhance();if(name==='test'&&u.exam){clock();watchQuestion()}if(name==='exam'&&$('#ey'))available()}catch(e){console.error(e);root.innerHTML=empty('این صفحه در دسترس نیست. '+link('تلاش دوباره','render()')+' '+link('خانه',"go('home')"))}
  if(u.exam&&name!=='test')root.insertAdjacentHTML('afterbegin',`<div class="row flat" style="margin-bottom:14px">آزمونت هنوز در جریان است. ${link('ادامهٔ آزمون',"go('test')")}</div>`)
 }
@@ -103,18 +110,18 @@ function filterBank(s=-1,b=-1,y=0,mode='all'){f={s,b,y,mode,search:''};idx=0;go(
 const options=(a,v)=>a.map(([i,t])=>`<option value="${i}" ${i==v?'selected':''}>${t}</option>`).join(''),select=(id,label,a,v,change='')=>`<label>${label}<select id="${id}" onchange="${change}">${options(a,v)}</select></label>`,yearOpts=years.map(y=>[y,fa(y)]),subOpts=order.map(s=>[s,S[s]]);
 function bank(){
  let bs=f.s<0?[]:L[f.s].map((t,b)=>[b,t[0]]);
- return head('بانک سؤال','سؤال‌های اصلی دفترچه، با امکان تمرین و مرور پاسخ‌ها',link('دفترچه و کلیدها',"go('sources')"))+`<section class="card mini stack">${f.exact?ch(esc(f.exact)+" ×","f.exact=null;idx=0;render()","chip active"):""}<div class="form">${select('sub','درس',[[-1,'همهٔ درس‌ها'],...subOpts],f.s,"f.exact=null;f.s=+this.value;f.b=-1;idx=0;render()")}${select('topic','مبحث',[[-1,'همهٔ مباحث'],...bs],f.b,"f.exact=null;f.b=+this.value;idx=0;render()")}${select('year','سال',[[0,'همهٔ سال‌ها'],...yearOpts],f.y,"f.y=+this.value;idx=0;render()")}${select('type','وضعیت',[['all','همهٔ سؤال‌ها'],['star','نشان‌شده'],['wrong','اشتباه'],['new','بی‌پاسخ'],['note','یادداشت‌دار'],['done','دارای توضیح'],['disputed','سؤال‌های محل اختلاف'],['guess','حدسی'],['due','مرور امروز'],['notebook','دفتر اشتباهات']],f.mode,"f.mode=this.value;idx=0;render()")}<label>جست‌وجو<input id="search" value="${esc(f.search)}" placeholder="شماره یا کلیدواژه…" oninput="f.search=this.value;idx=0;refreshBank()"></label></div></section><div id="play" class="sec">${bankBody()}</div>`
+ return head('بانک سؤال','سؤال‌های اصلی دفترچه، با امکان تمرین و مرور پاسخ‌ها',link('دفترچه و کلیدها',"go('sources')"))+`<section class="card mini stack">${f.exact?ch(esc(f.exact)+" ×","f.exact=null;idx=0;render()","chip active"):""}<div class="form bankFilters">${select('sub','درس',[[-1,'همهٔ درس‌ها'],...subOpts],f.s,"f.exact=null;f.s=+this.value;f.b=-1;idx=0;render()")}${select('topic','مبحث',[[-1,'همهٔ مباحث'],...bs],f.b,"f.exact=null;f.b=+this.value;idx=0;render()")}${select('year','سال',[[0,'همهٔ سال‌ها'],...yearOpts],f.y,"f.y=+this.value;idx=0;render()")}${select('type','وضعیت',[['all','همهٔ سؤال‌ها'],['star','نشان‌شده'],['wrong','اشتباه'],['new','بی‌پاسخ'],['note','یادداشت‌دار'],['done','دارای توضیح'],['disputed','محل اختلاف'],['guess','حدسی'],['due','مرور امروز'],['notebook','دفتر اشتباهات']],f.mode,"f.mode=this.value;idx=0;render()")}<label>جست‌وجو<input id="search" value="${esc(f.search)}" type="search" placeholder="شماره یا کلیدواژه…" oninput="f.search=this.value;idx=0;refreshBank()"></label></div></section><div id="play" class="sec">${bankBody()}</div>`
 }
 const searchIndex=new Map();
 function bankBody(){
  const query=f.search.trim();
  pool=Q.filter(q=>(!f.exact||q.topic===f.exact)&&(f.s==-1||q.s==f.s)&&(f.b==-1||q.b==f.b)&&(!f.y||q.y==f.y)&&({
- all:1,disputed:Object.hasOwn(NOTES,q.id),star:u.stars[q.id],wrong:isWrong(q),new:!u.ans[q.id],note:u.notes[q.id],done:!!q.solution,
+ all:1,disputed:!!u.ans[q.id]&&Object.hasOwn(NOTES,q.id),star:u.stars[q.id],wrong:isWrong(q),new:!u.ans[q.id],note:u.notes[q.id],done:!!q.solution,
  guess:u.confidence[q.id]==='guess',due:isDue(q),notebook:reviewSet(q)})[f.mode]&&
  (!query||TarazStudy.matches({year:q.y,number:q.n,code:q.booklet,subject:S[q.s],chapter:L[q.s][q.b][0],topic:q.topic,keywords:[q.keywords,q.originalTopic,q.id]},query,searchIndex,q.id)));
  if(['notebook','due','wrong'].includes(f.mode))prioritizeReview(pool);
  idx=Math.min(idx,Math.max(0,pool.length-1));intent='';chosen=0;revealed=false;pg=0;reviewing=null;
- if(pool.length){u.resume=pool[idx].id;save()}return pool.length?player():empty('سؤالی با این فیلترها پیدا نشد. '+link('نمایش همه',"filterBank()"))}
+ if(pool.length){u.resume=pool[idx].id;save()}return pool.length?player():empty((f.mode==='disputed'?'هنوز سؤال پاسخ‌داده‌شده‌ای با این شرایط نداری. سؤال‌های محل اختلاف فقط بعد از پاسخ در این فهرست می‌آیند. ':'سؤالی با این فیلترها پیدا نشد. ')+link('نمایش همه',"filterBank()"))}
 function refreshBank(){$('#play').innerHTML=bankBody();uxPlayer()}
 function practice(id){if(Object.hasOwn(byId,id)){u.resume=id;save()}pool=[byId[id]].filter(Boolean);idx=0;intent='';chosen=0;revealed=false;pg=0;reviewing=null;return pool.length?`<div id="play">${player()}</div>`:bank()}
 function mark(id){
@@ -123,7 +130,7 @@ function mark(id){
  flags[id]=!flags[id];
  if(page!=='test'){
   if(flags[id])u.reviews[id]??=TarazStudy.nextReview(today());
-  else if(!isWrong(byId[id])&&u.confidence[id]!=='guess')delete u.reviews[id];
+  else if(!isWrong(byId[id])&&u.confidence[id]!=='guess'&&!u.reviews[id]?.fsrs)delete u.reviews[id];
  }
  save();updatePlayer();toast(flags[id]?'نشان شد':'از نشان‌ها برداشته شد');
 }
@@ -149,6 +156,9 @@ function zoomBy(x){
  v.scrollTop=y*k;v.scrollLeft=c*k-v.clientWidth/2;
 }
 function player(){
+ if(!revealed&&!reviewing&&pool[idx]&&!u.seenQuestions?.[pool[idx].id]){
+  (u.seenQuestions??={})[pool[idx].id]=true;persistProgress();
+ }
  const size=180,first=Math.floor(idx/size)*size;
 
  const q=pool[idx],ex=page==='test'?u.exam:null,solved=reviewing||revealed,sel=ex?ex.ans[q.id]:reviewing?reviewing.ans[q.id]:chosen,a=L[q.s][q.b];
@@ -176,6 +186,7 @@ function pick(v){
   collectTime();if(v)e.ans[q.id]=v;else{delete e.ans[q.id];delete e.confidence[q.id]}
  }else{
   chosen=v;revealed=true;
+  if(page==='session'&&activeStep)activeStep.prior=u.reviews[q.id];
   if(v){rememberPractice(q,v);saveAnswer(q,v,intent||undefined)}
   if(page==='session'&&!intent&&isDue(q))u.reviews[q.id]={...u.reviews[q.id],due:TarazStudy.nextReview(today()).due};
  }
@@ -211,7 +222,10 @@ function finish(){
   if(e.ans[id])saveAnswer(byId[id],e.ans[id],e.confidence[id]);
   if(e.simulation&&(!e.ans[id]||e.flags[id]))u.reviews[id]??=TarazStudy.nextReview(today());
  }
- save();modal.close();go('result',e.id);
+ save();modal.close();
+ if(e.finished>=e.end){
+  history.replaceState(null,'','#result/'+e.id);render();window.scrollTo(0,0);root.focus({preventScroll:true});
+ }else go('result',e.id);
 }
 function score(list,answers){
  let ok=0,bad=0;
@@ -223,15 +237,15 @@ function result(id){let e=u.history.find(z=>z.id===id);if(!e)return stats();let 
  return picture(10,'finished')+head(esc(e.title),'درصد خام بدون ضریب · ۱۰۰ × (۳ × درست − غلط) ÷ (۳ × کل سؤال‌ها)',link('همهٔ کارنامه‌ها',"go('stats')"))+tiles([['درصد خام',percent(r.p)],['درست',fa(r.ok)],['غلط',fa(r.bad)],['نزده',fa(r.skip)]])+mockResult(e)+`<div class="card pad stack space"><div class="row wraps"><h2>عملکرد درس به درس</h2>${btn('مرور پاسخ‌ها',`go('answers','${id}')`)}</div>${order.map(s=>{let a=qs.filter(q=>q.s===s),z=score(a,e.ans);return a.length?`<div class="flat edge" style="--c:${colors[s]}"><div class="row"><b>${S[s]}</b>${percent(z.p)}</div><small>${fa(z.ok)} درست · ${fa(z.bad)} غلط · ${fa(z.skip)} نزده</small>${bar(z.ok,z.eligible)}</div>`:''}).join('')}<small>درصد خام با نمرهٔ منفی محاسبه شده است. نوارها سهم پاسخ درست از سؤال‌های قابل تصحیح هر درس را نشان می‌دهند.</small>${r.bad?ch('فقط پاسخ‌های غلط',`go('answers','${id}','wrong')`):''}<div class="flex wraps">${ch('چاپ آزمون',`printExam('${id}',false)`)}${ch('چاپ پاسخ‌نامه',`printExam('${id}',true)`)}</div></div>${timingView(e)}${showPerformance(qs,e.ans,e.confidence)}`
 }
 function answers(id,mode,position){reviewing=u.history.find(e=>e.id===id);if(!reviewing)return stats();pool=reviewing.ids.map(i=>byId[i]).filter(q=>mode==='attention'?(!reviewing.ans[q.id]||reviewing.ans[q.id]!==q.keyOption||reviewing.flags[q.id]||reviewing.confidence[q.id]==='guess'):!mode||mode==='all'||reviewing.ans[q.id]&&reviewing.ans[q.id]!==q.keyOption);pg=idx=0;if(mode==='all'&&Number.isInteger(+position)&&pool[+position])idx=+position;return pool.length?`<div id="play">${player()}</div>`:stats()}
-function review(){return head('مرور و فلش‌کارت','بعد از زدن «خواندم»، مفهوم برای فردا برنامه‌ریزی می‌شود.')+reviewAgenda()+notebook()+`<div class="card pad stack"><div class="row wraps"><div><h2>${fa(due().length)} کارت برای امروز</h2><p class="sub">مرور در فاصله‌های ۱، ۵، ۱۴ و ۳۰ روزه · هر نوبت تا ۱۵ کارت</p></div>${btn(due().length?'شروع مرور امروز':'تمرین کارت‌های تازه',due().length?'flashStart(-1,-1,true)':'flashStart(-1)')}</div>${bar(Object.keys(u.cards).length,cards.length)}<small>${fa(Object.keys(u.cards).length)} از ${fa(cards.length)} کارت وارد چرخهٔ مرور شده‌اند.</small></div><div class="row space"><h2>مرور آزاد درس‌ها</h2>${link('اشتباهات من',"filterBank(-1,-1,0,'wrong')")}</div><div class="grid two compact">${order.map(s=>ch(`<span class="flex">${sym(s)} ${S[s]}</span><small>${fa(cards.filter(c=>c.s===s).length)} کارت</small>`,`flashStart(${s})`,'card row lift mini')).join('')}</div>`}
+function review(){return head('مرور و فلش‌کارت','بعد از زدن «خواندم»، مفهوم برای فردا برنامه‌ریزی می‌شود.')+reviewAgenda()+notebook()+`<div class="card pad stack"><div class="row wraps"><div><h2>${fa(due().length)} کارت برای امروز</h2><p class="sub">فاصلهٔ تطبیقی بر اساس یادآوری · هر نوبت تا ۱۵ کارت</p></div>${btn(due().length?'شروع مرور امروز':'تمرین کارت‌های تازه',due().length?'flashStart(-1,-1,true)':'flashStart(-1)')}</div>${bar(Object.keys(u.cards).length,cards.length)}<small>${fa(Object.keys(u.cards).length)} از ${fa(cards.length)} کارت وارد چرخهٔ مرور شده‌اند.</small></div><div class="row space"><h2>مرور آزاد درس‌ها</h2>${link('اشتباهات من',"filterBank(-1,-1,0,'wrong')")}</div><div class="grid two compact">${order.map(s=>ch(`<span class="flex">${sym(s)} ${S[s]}</span><small>${fa(cards.filter(c=>c.s===s).length)} کارت</small>`,`flashStart(${s})`,'card row lift mini')).join('')}</div>`}
 let queue=[],retry=[],round=1,flipped=false,done=0;
 function flashStart(s,b=-1,d=false){queue=shuffle((d?due():cards).filter(c=>(s<0||c.s==s)&&(b<0||c.b==b)));if(!d)queue.sort((a,b)=>Number(!!u.cards[a.id])-Number(!!u.cards[b.id]));queue=queue.slice(0,15);round=1;retry=[];done=0;flipped=false;go('flash')}
 function flash(){if(!queue.length)return `<div class="card pad center stack"><h2>${done?'پایان مرور':'مرور کارت‌ها'}</h2><p>${fa(done)} پاسخ ثبت شد.</p>${btn('بازگشت به مرور',"go('review')")}</div>`;
- let c=queue[0];return `<div class="front stack"><div class="row">${tag('دور '+fa(round)+' · '+fa(queue.length)+' کارت مانده')}${link('خروج',"go('review')")}</div><article class="card pad flash"><small>ورق بزن · پس از نمایش پاسخ، راست یعنی بلدم و چپ یعنی نمی‌دانم.</small><small>${S[c.s]} / ${L[c.s][c.b][0]}</small><h2>${c.title}</h2>${flipped?`<p class="reading">${c.body}</p><div class="tip">${L[c.s][c.b][5]}</div>`:'<p class="muted">مفهوم را با کلمات خودت توضیح بده.</p>'}</article><div class="flex wraps" style="justify-content:center">${flipped?ch('نمی‌دانم','rate(0)')+ch('با تردید','rate(1)')+btn('بلدم','rate(2)'):btn('نمایش پاسخ','flipped=true;render()')}</div></div>`}
-function rate(v){let c=queue.shift(),o=u.cards[c.id],k=v===2?Math.min(3,(o?.level??-1)+1):0;if(!v&&round===1)retry.push(c);u.cards[c.id]={date:calendarStart([1,5,14,30][k]),level:k};earn('flash'+c.id,5);save();done++;flipped=false;if(!queue.length&&retry.length){round=2;queue=retry;retry=[]}render()}
+ let c=queue[0];return `<div class="front stack"><div class="row">${tag('دور '+fa(round)+' · '+fa(queue.length)+' کارت مانده')}${link('خروج',"go('review')")}</div><article class="card pad flash"><small>ورق بزن · پس از نمایش پاسخ، راست یعنی بلدم و چپ یعنی نمی‌دانم.</small><small>${S[c.s]} / ${L[c.s][c.b][0]}</small><h2>${c.title}</h2>${flipped?`<p class="reading">${c.body}</p><div class="tip">${L[c.s][c.b][5]}</div>`:'<p class="muted">مفهوم را با کلمات خودت توضیح بده.</p>'}</article><div class="flex wraps" style="justify-content:center">${flipped?ch('نمی‌دانم','rate(0)')+ch('با تردید','rate(1)')+btn('بلدم','rate(2)')+ch('آسان','rate(3)'):btn('نمایش پاسخ','flipped=true;render()')}</div></div>`}
+function rate(v){let c=queue.shift(),o=u.cards[c.id],k=v===2?Math.min(3,(o?.level??-1)+1):0;if(!v&&round===1)retry.push(c);u.cards[c.id]=flashRecord(o,v+1);earn('flash'+c.id,5);save();done++;flipped=false;if(!queue.length&&retry.length){round=2;queue=retry;retry=[]}render()}
 function stats(){
  let r=score(Q,u.ans),learned=Object.values(u.read).filter(Boolean).length,days=Object.keys(u.days),streak=0;let date=new Date();if(!u.days[today()])date.setDate(date.getDate()-1);while(u.days[date.toLocaleDateString('sv-SE')]){streak++;date.setDate(date.getDate()-1)}
- return head('کارنامهٔ من','اطلاعات روی همین مرورگر ذخیره می‌شود.',`<div class='flex wraps'>${ch('پشتیبان پیشرفت','backup()')}<label class='ghost restore'>بازیابی فایل<input type='file' accept='.json' onchange='importBackup(this.files[0]);this.value=""'></label>${ch("بازنشانی پیشرفت","resetProgress()","ghost resetProgress")}</div>`)+tiles([['پاسخ ثبت‌شده',fa(r.ok+r.bad)],['دقت پاسخ‌ها',pct(r.ok,r.ok+r.bad)],['روز پیاپی',fa(streak)],['امتیاز کل',fa(sum(days.map(d=>sum(Object.values(u.days[d])))))]])+`<div class="grid two compact space"><div class="card pad stack"><h3>تسلط بر درس‌ها</h3>${coachNav()}<small>پشتیبان نسخهٔ ۲ · سوابق تحلیل و زمان‌های موجود هم ذخیره می‌شوند.</small><div class="sub">${fa(learned)} مفهوم خوانده شده · نوارها دقت آخرین پاسخ‌ها را نشان می‌دهند.</div>${order.map(s=>{let z=score(topics(s),u.ans);return `<section style="--c:${colors[s]}"><div class="row">${link(S[s],`filterBank(${s})`)}<small>${fa(z.ok)} درست از ${fa(z.ok+z.bad)}</small></div>${bar(z.ok,z.ok+z.bad)}</section>`}).join('')}</div><div class="gap" style="align-content:start"><div class="card pad stack"><h3>آزمون‌ها</h3>${u.history.map(e=>'<div class="historyEntry">'+ch(esc(e.title)+' · '+new Date(e.finished).toLocaleDateString('fa-IR')+percent(score(e.ids.map(id=>byId[id]),e.ans).p),`go('result','${e.id}')`,'line full')+ch('حذف سابقه',`removeExam('${e.id}')`,'link removeExam')+'</div>').join('')||'<p class="sub">هنوز آزمونی تمام نکرده‌ای.</p>'}${btn('ساخت آزمون',"go('exam')")}</div><div class="card pad stack"><h3>تمرین دوباره</h3>${ch(fa(r.bad)+' پاسخ اشتباه',"filterBank(-1,-1,0,'wrong')")} ${ch('نشان‌شده‌ها',"filterBank(-1,-1,0,'star')")}</div></div></div>${showPerformance(Q.filter(q=>u.ans[q.id]),u.ans,u.confidence)}<div class="card pad stack"><h3>یادداشت‌ها</h3>${Object.entries(u.notes).map(([id,t])=>{let q=byId[id],[s,b]=id.slice(1).split('-');return `<div class="flat"><div class="row">${link(q?S[q.s]+' · '+fa(q.y)+' · سؤال '+fa(q.n):L[s][b][0],q?`go('practice','${id}')`:`go('lesson',${s},${b})`)}${ch(ic('note'),`note('${id}')`,'icon')}</div><p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(t)}</p></div>`}).join('')||'<p class="sub">کنار هر تست و مبحث، با دکمهٔ مداد یادداشت بگذار.</p>'}</div>`
+ return head('کارنامهٔ من','اطلاعات روی همین مرورگر ذخیره می‌شود.',`<div class='flex wraps'>${ch('پشتیبان پیشرفت','backup()')}<label class='ghost restore'>بازیابی فایل<input type='file' accept='.json' onchange='importBackup(this.files[0]);this.value=""'></label>${ch("بازنشانی پیشرفت","resetProgress()","ghost resetProgress")}</div>`)+weekPanel()+readinessPanel()+tiles([['پاسخ ثبت‌شده',fa(r.ok+r.bad)],['دقت پاسخ‌ها',r.ok+r.bad>=5?pct(r.ok,r.ok+r.bad):'نیاز به ۵ پاسخ'],['روز پیاپی',fa(streakDays())],['امتیاز کل',fa(sum(days.map(d=>sum(Object.values(u.days[d])))))]])+`<div class="grid two compact space"><div class="card pad stack"><h3>تسلط بر درس‌ها</h3>${coachNav()}<small>پشتیبان نسخهٔ ۳ · سوابق تحلیل و زمان‌های موجود هم ذخیره می‌شوند.</small><div class="sub">${fa(learned)} مفهوم خوانده شده · نوارها دقت آخرین پاسخ‌ها را نشان می‌دهند.</div>${order.map(s=>{let z=score(topics(s),u.ans);return `<section style="--c:${colors[s]}"><div class="row">${link(S[s],`filterBank(${s})`)}<small>${fa(z.ok)} درست از ${fa(z.ok+z.bad)}</small></div>${bar(z.ok,z.ok+z.bad)}</section>`}).join('')}</div><div class="gap" style="align-content:start"><div class="card pad stack"><h3>آزمون‌ها</h3>${u.history.map(e=>'<div class="historyEntry">'+ch(esc(e.title)+' · '+new Date(e.finished).toLocaleDateString('fa-IR')+percent(score(e.ids.map(id=>byId[id]),e.ans).p),`go('result','${e.id}')`,'line full')+ch('حذف سابقه',`removeExam('${e.id}')`,'link removeExam')+'</div>').join('')||'<p class="sub">هنوز آزمونی تمام نکرده‌ای.</p>'}${btn('ساخت آزمون',"go('exam')")}</div><div class="card pad stack"><h3>تمرین دوباره</h3>${ch(fa(r.bad)+' پاسخ اشتباه',"filterBank(-1,-1,0,'wrong')")} ${ch('نشان‌شده‌ها',"filterBank(-1,-1,0,'star')")}</div></div></div>${showPerformance(Q.filter(q=>u.ans[q.id]),u.ans,u.confidence)}<div class="card pad stack"><h3>یادداشت‌ها</h3>${Object.entries(u.notes).map(([id,t])=>{let q=byId[id],[s,b]=id.slice(1).split('-');return `<div class="flat"><div class="row">${link(q?S[q.s]+' · '+fa(q.y)+' · سؤال '+fa(q.n):L[s][b][0],q?`go('practice','${id}')`:`go('lesson',${s},${b})`)}${ch(ic('note'),`note('${id}')`,'icon')}</div><p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(t)}</p></div>`}).join('')||'<p class="sub">کنار هر تست و مبحث، با دکمهٔ مداد یادداشت بگذار.</p>'}</div>`
 }
 function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(u)],{type:'application/json'}));a.download='taraz-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 function sourceKey(y,n=1){
@@ -245,4 +259,4 @@ function sources(){
  <div class="grid two compact space">${years.map(y=>`<div class="card pad stack"><div class="row"><h3>${fa(y)} · <bdi>${yearInfo[y].code}</bdi></h3>${tag(fa(yearInfo[y].minutes)+' دقیقه')}</div><div class="flex wraps"><a href="${esc(SRC[y])}" target="_blank" rel="noopener">اصل دفترچه</a><a href="${esc(yearInfo[y].book.url)}">نسخهٔ بررسی‌شده</a>${sourceKey(y)}${[...new Set(Q.filter(q=>q.y===y).map(q=>q.keyFile))].slice(1).map(file=>link('ادامهٔ کلید',`zoom('${file}')`)).join('')}${ch('تمرین',`filterBank(-1,-1,${y})`,'chip')}</div></div>`).join('')}</div>`;
 }
 $('#collection').textContent=fa(config.collection);
-const views={session,home,mistakes,mastery,unit,planner,book,lesson,bank,practice,exam,test,answers,result,review,flash,stats,sources};render();if(!storageOK)toast('خواندن اطلاعات ذخیره‌شده ممکن نشد. برای حفظ پیشرفت از پشتیبان استفاده کن.')
+const views={weekly,session,home,mistakes,mastery,unit,planner,book,lesson,bank,practice,exam,test,answers,result,review,flash,stats,sources};render();if(!storageOK)toast('خواندن اطلاعات ذخیره‌شده ممکن نشد. برای حفظ پیشرفت از پشتیبان استفاده کن.')

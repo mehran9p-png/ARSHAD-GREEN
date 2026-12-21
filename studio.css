@@ -1,0 +1,156 @@
+/* Shared study surfaces */
+:root{--bg:#f4f7f6;--ink:#112f32;--muted:#4b6464;--line:#d6e3e1;--accent:#05685d;--soft:#e3f4ef;--rad:20px;--gap:18px;--sh:0 3px 9px #10373804,0 10px 32px #10373804;--text-sm:.855rem;--text-xl:clamp(1.3rem,2vw,1.72rem);--tap:44px;--gutter:clamp(14px,2vw,26px)}
+html.dark{--bg:#071b1c;--ink:#eefaf7;--card:#102b2c;--soft:#153e3b;--line:#305150;--muted:#b3ceca;--accent:#83edd4}
+body{font-variant-numeric:tabular-nums}header{background:var(--card);border-bottom:1px solid var(--line)}
+nav button,.btn,.chip,.ghost,.tag,.icon{border-radius:13px}nav button.on{background:var(--soft);color:var(--accent)}
+nav button,.btn,.ghost,.icon,.restore,.option{min-height:var(--tap)}
+header .tools button{min-height:40px}
+.btn,.option,.ghost,.unit,.subject,.heat{transition:transform .19s ease,opacity .19s ease}
+:where(button,summary,a,label,input,select,textarea):focus-visible{outline:3px solid var(--focus)!important;outline-offset:3px}
+:where(button,summary,a,input,select,textarea){scroll-margin-block:90px}
+:where(.pad,.mini){padding:var(--gutter)}.card{border-radius:var(--rad)}
+.insightGrid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:var(--gap);align-items:stretch}
+.insightGrid>*{min-width:0;margin:0}.lower{margin-block:var(--gap)}
+.insightGrid.lower .routePanel{margin:0}.weakBox{align-content:start}
+.dayHero.summit{padding:24px clamp(20px,3vw,38px);background:linear-gradient(115deg,#0c5e5a,#064944 53%,#053f3b);position:relative;isolation:isolate}
+.summit:before{display:none}.vista{position:absolute;left:0;bottom:0;width:66%;height:auto;pointer-events:none;z-index:-1}
+.summitCopy{width:61%}.summit .link{color:#e1fff5}.summit .btn{margin-top:0;min-height:46px;background:#ffdc90;color:#123432}
+.summit .link:focus-visible,.summit .btn:focus-visible{outline-color:#fff!important}
+.stampLine,.stampLine span,.trackLine{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.stampLine{font-size:.86rem;color:#effff9}.stampLine span{gap:5px;background:#ffffff15;color:#fff2c9;border-radius:18px;padding:3px 11px}
+.introLine{font-size:.84rem;color:#aae8d7;margin-top:22px}
+.summit h1{font-size:var(--text-xl);line-height:1.54;margin:4px 0;color:white}
+.trackLine{margin:10px 0 20px;font-size:.84rem;color:#e6fff5}.trackLine>div{min-width:86px;max-width:130px;flex:1;background:#ffffff35;height:7px}.trackLine i{background:#8de8c6}
+.weekBox{display:grid;gap:10px;align-content:space-between;margin-block:var(--gap)}
+.insightGrid .weekBox,.grid .weekBox{margin:0}.weekAmount{font-size:.91rem;color:var(--muted)}.weekAmount strong{font-size:1.72rem;color:var(--ink);margin-left:5px}
+.weeklyBars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center;align-items:end}
+.weeklyBars>div{display:grid;justify-items:center;gap:5px;font-size:.8rem;color:var(--muted)}
+.weeklyBars>div>div{height:74px;display:flex;align-items:end;width:min(72%,26px);border-radius:8px;background:var(--soft);overflow:hidden}
+.weeklyBars i{width:100%;border-radius:7px;background:var(--accent)}
+.weeklyBars .now small{background:var(--accent);color:var(--card);min-width:23px;border-radius:20px}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap);margin-top:var(--gap)}
+.metrics button{display:flex;align-items:center;gap:14px;text-align:right;background:var(--card);padding:16px var(--gutter);border:1px solid var(--line);border-radius:var(--rad);color:var(--ink)}
+.metrics span{display:grid;place-items:center;background:var(--soft);color:var(--accent);width:44px;height:44px;border-radius:14px}
+.metrics button:nth-child(2) span{background:#fff2d8;color:#87490c}.metrics button:last-child span{background:#e7eefc;color:#2e5394}
+.metrics strong,.metrics small{display:block}.metrics strong{font-size:1.06rem}.metrics small{font-weight:500}
+.capacity{margin-block:var(--gap)}.capacity p,.weakBox p{margin:0}.capacity{border-inline-start:5px solid var(--accent)}
+.capacity h2{margin-block:6px}.quick{gap:10px}.quick .ghost{background:var(--card)}
+.courseList,.heatGrid{gap:14px}.courseList .subject,.heat{box-shadow:var(--sh)}
+.test .option{min-height:56px;border-radius:14px;font-size:1rem}.option:disabled{opacity:1}
+.test #paper{border-radius:14px;overflow:hidden}.road li{padding-block:9px}.pathLabel{padding-block:8px}
+.unitBody p{line-height:2.12}.unitBody h2,.unitBody h3{scroll-margin-top:90px}
+.weekBox p,.weekBox b{overflow-wrap:anywhere}.timeRow{padding-block:10px;border-bottom:1px solid var(--line)}
+.statusPill{font-size:.77rem;color:var(--accent);font-weight:700}
+@media(hover:hover){.metrics button:hover,.heat:hover,.ghost:hover,.subject:hover{transform:translateY(-2px);border-color:var(--accent)}}
+@media(max-width:960px){
+.insightGrid{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}.summitCopy{width:75%}.vista{width:56%}.metrics button{gap:8px}
+}
+@media(max-width:790px){
+:root{--gap:13px;--rad:17px}.insightGrid{display:contents}
+main:has(.summit){display:flex;flex-direction:column;gap:var(--gap)}
+main:has(.summit)>*{min-width:0;margin-block:0}
+.summit{order:-6}.metrics{order:-5}.metrics+.caution{order:-4}.weakBox{order:-3}.lower .routePanel{order:-2;margin:0}
+.dayHero.summit{padding:18px}.summitCopy{width:100%}.summit h1,.introLine{max-width:67%}.summit h1{font-size:1.23rem}
+.vista{width:min(55%,300px);bottom:15%;left:-5%;mask-image:linear-gradient(black 70%,transparent)}
+.introLine{margin-top:16px}.trackLine{margin:10px 0 16px}.trackLine>div{max-width:82px}
+.metrics{gap:7px}.metrics button{flex-direction:column;text-align:center;justify-content:start;padding:10px 3px;gap:6px;border-radius:14px}
+.metrics strong{font-size:.9rem}.metrics small{font-size:.74rem}.metrics span{width:32px;height:32px;border-radius:10px}.metrics svg{width:18px}
+.weeklyBars>div>div{height:52px}.weakBox{gap:8px}.weakBox p{font-size:.89rem}
+.stampLine{gap:7px;font-size:.8rem}.summit .btn{padding-inline:14px}.summit .link{font-size:.8rem}
+.test .option{min-height:50px}.test .pad{padding:12px}.quick button{flex:auto}
+}
+@media(max-width:360px){.dayHero.summit{padding:15px}.summit .btn{padding-inline:12px}.vista{width:54%;bottom:23%}.metrics small{font-size:.69rem}.metrics strong{font-size:.82rem}.stampLine{font-size:.76rem}.summit h1{font-size:1.12rem}}
+@media(max-width:290px){.metrics{grid-template-columns:1fr}.vista{display:none}.summit h1,.introLine{max-width:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after,dialog::backdrop{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+html:has(body.timed),body.timed,body.timed *,body.timed *::before,body.timed *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+.dayHero.summit{background-color:#064944}
+.vista{mask-image:linear-gradient(transparent,#000 14%,#000)}
+@media(max-width:790px){.vista{mask-image:linear-gradient(transparent,#000 15%,#000 70%,transparent)}}
+/* Calendar, evidence, revision and simulation */
+:root{--panelSpace:clamp(16px,2.4vw,27px);--pageRhythm:clamp(14px,1.7vw,22px)}
+nav button.on{font-weight:850;box-shadow:inset 0 -3px var(--accent)}
+main.wrap{padding-bottom:var(--pageRhythm)}
+main .heading{margin-bottom:var(--pageRhythm)}main .heading h1{line-height:1.55}
+main .card.pad:not(.unitBody){padding:var(--panelSpace)}
+main .btn{font-weight:800}
+main .road{gap:0}main .road li{padding-block:14px;gap:14px}
+.road li small{display:block;line-height:1.9}.road .stepNo{background:var(--soft);color:var(--accent)}
+.weakBox>small{display:block}.weakBox>.ghost{margin-block-start:14px}
+.lower .weakBox,.lower .routePanel{align-content:start}
+.weakBox .unit{position:relative;padding-block:12px}
+.readingBlock{max-width:780px;margin-inline:auto;font-size:1.025rem;line-height:2.18;overflow-wrap:anywhere}
+.readingBlock h3{padding:8px 14px;border-radius:12px;background:var(--soft);color:var(--accent)}
+.readingBlock .flex{margin-top:14px}
+.ratings,.evidence,.weekInputs,.seedLine{padding:16px;background:var(--soft);border-radius:15px;border:0;min-width:0;overflow-wrap:anywhere}
+.ratingGrid,.evidence{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.ratingGrid{margin-top:10px}.ratingGrid button{display:grid;gap:0;line-height:1.7;padding:10px 5px}
+.ratingGrid button small{color:inherit;font-weight:500}.ratingGrid .ghost{background:var(--card)}
+.evidence{grid-template-columns:1fr 1fr}.evidence strong{display:block;font-size:1.13rem;color:var(--accent)}
+.readinessSummary{margin-block:var(--gap)}.readinessSummary p{margin-block:7px}
+.readinessSummary>strong{font-size:1.02rem}.readinessSummary small{line-height:2}
+.seedLine{color:var(--accent);font-weight:700}.seedLine bdi{margin-inline:8px;user-select:all}
+body .mockList{padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+body .mockList li{padding:10px 14px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:space-between;background:var(--bg);border-radius:12px;min-width:0}
+.mockList li span{color:var(--muted);font-size:var(--text-sm)}.mockList li b{font-size:.92rem}
+.weekInputs{margin:12px 0 0;grid-column:1/-1}
+.weekInputs legend{font-weight:800;padding:0 7px;color:var(--accent)}
+.planSettings .switchWeek{display:flex;align-items:center;gap:10px;font-size:var(--base);color:var(--ink)}
+.switchWeek input{width:21px;height:21px;accent-color:var(--accent)}
+.weekInput{display:grid;grid-template-columns:minmax(72px,1.2fr) 1fr 1fr;align-items:center;gap:14px;border-top:1px solid var(--line);padding-block:9px}
+.weekInput label{display:flex;align-items:center;gap:8px}.weekInput input{max-width:130px;padding:6px}
+.planCard{margin-block:var(--gap)}
+.form.planSettings,.form.bankFilters{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(152px,100%),1fr))}
+.form.planSettings label,.form.bankFilters label{min-width:0}
+.planSettings .btn{grid-column:1/-1;justify-self:start;min-width:min(160px,100%)}
+.planSettings input:disabled{opacity:.7}.planSettings input,.bankFilters select,.bankFilters input{height:45px;min-width:0;width:100%}
+.planSettings .switchWeek input{width:22px;height:22px}
+#scheduleFields:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:6px 28px;margin-top:12px}
+#scheduleFields small{grid-column:1/-1}.bankFilters input[type=search]{appearance:none}
+:is(.planSettings,.bankFilters) label{font-weight:700}
+main section.card.mini{padding:var(--panelSpace)}
+body[data-page=bank] .empty{padding-block:32px;text-wrap:pretty}
+body[data-page=bank] .empty button{display:flex;margin:10px auto 0}
+main .heading #matchCount{font-size:1rem;padding:6px 12px}
+body[data-page=planner] .routePanel{margin-block:var(--gap)}
+main table{font-variant-numeric:tabular-nums}main th,main td{line-height:1.85;vertical-align:top}
+main .unitBody table tr:nth-child(even) td{background:var(--soft)}
+main .heatGrid .heat{display:flex;flex-direction:column;gap:6px;align-items:stretch;text-align:right}
+main .heatGrid .heat .bar{margin-top:auto;width:100%}
+main .heat strong{line-height:1.6}
+main details>summary{cursor:pointer}
+:focus-visible{outline-offset:3px}
+@media(max-width:890px){#scheduleFields:not([hidden]),body .mockList,.evidence{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:790px){
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}#offlineInfo{margin-bottom:var(--gap)}
+html{scroll-padding-bottom:calc(94px + env(safe-area-inset-bottom))}
+body .trackLine{gap:6px;line-height:1.7;font-size:.78rem}.trackLine>div{max-width:55px;min-width:44px}
+main .heading{gap:7px}.weekInput{gap:6px}.weekInput label{flex-direction:column;gap:3px;align-items:start}
+.weekInput b{font-size:.86rem}.weekInput input{font-size:1rem}
+.form.planSettings,.form.bankFilters,.ratingGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.planSettings>label:first-child,.planSettings>label:nth-child(2),.planSettings>label:nth-child(5),.bankFilters label:last-child{grid-column:1/-1}
+.form.planSettings .btn{width:100%}.form.bankFilters select{padding-inline:7px}
+main .road li{gap:8px}main .road li>div{min-width:0}
+main .road li small{font-size:.78rem}
+main .heatGrid .heat strong{font-size:.97rem}
+.mockList li span{display:block}
+}
+@media(max-width:330px){
+.form.planSettings,.form.bankFilters,.ratingGrid,.weekInput{grid-template-columns:minmax(0,1fr)}
+.weekInput label{flex-direction:row}
+.weekInputs,.ratings,.evidence{padding:8px}
+}
+.weekInputs .weekInput label{min-width:0;grid-column:auto}
+body .mockList+ b{display:block;margin-block:14px}
+dialog .mockList~small{display:block;margin-block:8px}
+body .ratings{width:100%}
+@media(max-width:790px){
+  .summit .trackLine{font-size:.8rem;display:grid;justify-items:start;grid-template-columns:1fr;width:fit-content;background:#063f3dea;border-radius:10px;padding:7px 11px;margin-block:10px}
+  .summit .trackLine>.bar{height:5px;width:100%;max-width:none;min-width:0;order:2}
+  .summit .trackLine strong{font-weight:600}
+  .summit .vista{bottom:29%}
+  .weekInputs .weekInput{grid-template-columns:minmax(0,1.35fr) repeat(2,minmax(0,1fr));gap:9px}
+  .weekInput label{flex-direction:column;align-items:start}
+  .weekInput input{font-weight:600;text-align:center;width:100%;padding:4px}
+  .weekInput b{font-weight:750;overflow-wrap:anywhere}
+}
+@media(max-width:270px){.weekInputs .weekInput{grid-template-columns:minmax(0,1fr)}}

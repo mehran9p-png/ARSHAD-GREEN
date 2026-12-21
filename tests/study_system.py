@@ -52,8 +52,8 @@ with sync_playwright() as pw:
  assert r("prompts.size===536&&[...prompts.values()].every(a=>a.front&&a.back)")
  assert r("years.every(y=>{let m=mockPaper(y);return m.ids.length===countYear(y)&&m.t===yearInfo[y].minutes&&m.ids.every(id=>byId[id].y===y)})")
  assert r("""Array.from({length:10},()=>mockPaper(0)).every(e=>new Set(e.ids).size===150&&e.t===150&&
- mockParts(e).every(g=>new Set(g.ids.map(id=>byId[id].y)).size===1&&g.ids.length===Q.filter(q=>q.y===1405&&q.s===g.s).length))""")
- print('PASS 536 prompt references, 11 complete annual exams, 10 mixed papers with 8 intact blocks')
+ mockParts(e).every(g=>g.ids.every(id=>!Object.hasOwn(NOTES,id))&&g.ids.every((id,i)=>i===0||e.ids[g.i+i]===id)&&g.ids.length===Q.filter(q=>q.y===1405&&q.s===g.s).length))""")
+ print('PASS 536 prompt references, 11 complete annual exams, 10 mixed papers with 8 contiguous dispute-free blocks')
  r("u.goal=4;save();render()")
  tap('.dayHero button');view('session')
  path=r('u.dayPath.items')
@@ -87,7 +87,7 @@ with sync_playwright() as pw:
   else:
    tap('.memory .btn');tap('#memoryBack .btn')
  assert r("!dueIDs().length&&u.recalls[ref].stage===1&&u.cards['5-0-0'].level===1&&u.reviews[item].stage===1")
- print('PASS unified queue, enrollment, removal, correct advance to five days for each source')
+ print('PASS unified queue, enrollment, removal, correct adaptive advance for each source')
  r("u.dark=true;save()")
  route('exam');snap('exam');tap('.mockControls button');tap('dialog .btn');view('test')
  assert r("!!u.exam.simulation&&!u.exam.helpers&&!document.querySelector('.solution')")

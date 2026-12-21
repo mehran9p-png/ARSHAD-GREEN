@@ -67,10 +67,14 @@ with TemporaryDirectory() as tmp,sync_playwright() as pw:
     assert r("()=>{$('#when').value='10000-01-01';return !$('#when').checkValidity()}")
     r('modal.close()')
     route('stats')
+    # Enable Chromium's asynchronous chooser interception before pressing Enter.
+    opened=[]
+    p.on('filechooser',lambda event:opened.append(event))
     p.bring_to_front();p.reload()
     p.locator('input[type=file]').focus()
     assert r("document.activeElement.type==='file'&&getComputedStyle($('.restore')).outlineStyle==='solid'")
     with p.expect_file_chooser() as chooser:p.keyboard.press('Enter')
+    assert opened==[chooser.value] and chooser.value.element.get_attribute('type')=='file'
     chooser.value.set_files([])
     theme='[aria-label="تغییر پوسته"]'
     for color in ['#101220','#066961']:
@@ -113,7 +117,7 @@ for(let [r,g,bl,a=1] of stack)b=b.map((v,i)=>Math.round(v*(1-a)+[r,g,bl][i]*a))
 let c=lum(color),bg=lum(b),ratio=(Math.max(c,bg)+.05)/(Math.min(c,bg)+.05)
 if(ratio<(parseFloat(s.fontSize)>=(+s.fontWeight>=700?18.66:24)?3:4.5))issues[color.join(',')+' / '+b.join(',')]=[el.tagName+'.'+el.className,el.innerText.slice(0,22),ratio.toFixed(2)]
 }return issues}"""
-    routes=['home','book','book/summary','unit/3','lesson/5/0','bank','practice/1395-64','exam','review','planner','stats','mastery','mistakes','sources','result/'+r('u.history[0].id')]
+    routes=['home','weekly','book','book/summary','unit/3','lesson/5/0','bank','practice/1395-64','exam','review','planner','stats','mastery','mistakes','sources','result/'+r('u.history[0].id')]
     r('const w=byId["1405-1"];saveAnswer(w,answer(w)%4+1);save()')
     for dark in [False,True]:
         r('d=>{u.dark=d;save()}',dark)
@@ -128,7 +132,7 @@ if(ratio<(parseFloat(s.fontSize)>=(+s.fontWeight>=700?18.66:24)?3:4.5))issues[co
                     assert not r(contrast),(name,dark,r(contrast))
                     assert r("""[...document.querySelectorAll('button.icon')].every(e=>/[آ-ی]/.test(e.getAttribute('aria-label')))""")
                     assert r("!document.getAnimations().length")
-    print('PASS 15 routes, 2 themes, reflow at 340/390/640/320/195/170 CSS px, text contrast sample, icon labels, reduced motion')
+    print('PASS 16 routes, 2 themes, reflow at 340/390/640/320/195/170 CSS px, text contrast sample, icon labels, reduced motion')
     r("document.documentElement.style.zoom='2'")
     for width in [1280,390,340]:
         p.set_viewport_size(dict(width=width,height=820))
@@ -136,7 +140,7 @@ if(ratio<(parseFloat(s.fontSize)>=(+s.fontWeight>=700?18.66:24)?3:4.5))issues[co
             route(name)
             assert r("document.documentElement.scrollWidth<=innerWidth+1"),('200%',width,name)
     r("document.documentElement.style.zoom=''")
-    print('PASS 200% CSS zoom, 15 routes at 1280, 390 and 340')
+    print('PASS 200% CSS zoom, 16 routes at 1280, 390 and 340')
     p.set_viewport_size({'width':390,'height':780})
     r("""()=>{const now=Date.now()-100000000;u.attempts={};u.history=[];
       for(let i=0;i<4000;i++){
@@ -144,14 +148,15 @@ if(ratio<(parseFloat(s.fontSize)>=(+s.fontWeight>=700?18.66:24)?3:4.5))issues[co
         u.attempts['p'+at+'_a']=[q.id,value,at];u.ans[q.id]=value;
         if(i<2000)u.history.push({id:String(at),ids:[q.id],i:0,t:1,end:at+60000,finished:at+20000,ans:{[q.id]:value},flags:{},confidence:{},title:'تست',helpers:false})
       }
-      u.goal=500;u.target='9999-12-31';save()
+      u.goal=500;u.minutes=1440;u.target='9999-12-31';save()
     }""")
     p.reload()
     assert r("storageOK&&$('#storageWarning').hidden&&answerLog().length===6000&&Object.keys(u.ans).length===1720&&u.history.length===2000")
     for name in ['stats','mastery','mistakes','planner','home']:route(name)
     assert r("JSON.stringify(restoreData(JSON.parse(JSON.stringify(u)),true))===JSON.stringify(u)")
-    assert r("getPlan(daysLeft()).reduce((s,t)=>s+t.suggested,0)===daysLeft()*500")
-    print('PASS 4000 practice + 2000 exam records, all 1720 answers, strict restore, goal 500 to year 9999')
+    assert r("TarazStudy.studyPlan(masteryGroups(),config.subjects,daysLeft(),500).reduce((s,t)=>s+t.suggested,0)===daysLeft()*500")
+    assert r("u.goal===500&&dailyLimit()===480&&getPlan(daysLeft()).reduce((s,t)=>s+t.suggested,0)===daysLeft()*480")
+    print('PASS 4000 practice + 2000 exam records, all 1720 answers, strict restore, goal 500, time cap 480 to year 9999')
     c.close()
     hits.clear()
     c=b.new_context()

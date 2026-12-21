@@ -9,9 +9,9 @@ const daysLeft=()=>u.target?Math.round((Date.parse(u.target)-Date.parse(today())
 
 function schedule(q,correct,confidence){
  const id=q.id,prev=u.reviews[id];
- if(!correct||confidence==='guess')u.reviews[id]=TarazStudy.nextReview(today());
+ if(!correct||confidence==='guess')u.reviews[id]=adaptiveReview(prev,1);
  else if(confidence==='sure'&&prev&&isDue(q)){
-  const next=TarazStudy.nextReview(today(),prev.stage,true);
+  const next=adaptiveReview(prev,3);
   if(next)u.reviews[id]=next;else delete u.reviews[id];
  }else if(u.stars[id]&&!prev)u.reviews[id]=TarazStudy.nextReview(today());
 }
@@ -69,20 +69,26 @@ function planner(){
  const left=daysLeft();
  const plan=getPlan(Math.max(left||1,1));
  return head('برنامهٔ مطالعه','تاریخ در تقویم دستگاه انتخاب می‌شود. شمارش معکوس بر اساس روز محلی است.')+
- `${coachNav()}${routePanel(getPlan(1),true)}<section class="card pad stack"><div id="dailyCard" aria-live="polite">${dailyCard()}</div><div class="form"><label>تاریخ هدف<input type="date" max="9999-12-31" id="target" value="${u.target}"></label><label>هدف روزانه<input id="goal" type="number" min="1" max="500" value="${u.goal}"></label>${btn('ذخیره','saveGoal()')}</div>
+ `${coachNav()}${capacityPanel()}<section class="card pad stack planCard"><h2>زمان و هدف من</h2><div class="form planSettings"><label>تاریخ هدف<input type="date" max="9999-12-31" id="target" value="${u.target}"></label><label>سقف فعالیت روزانه<input id="goal" type="number" min="1" max="500" value="${u.goal}"></label>${timeFields()}${weekFields()}${btn('ذخیره','saveGoal()')}</div></section>${routePanel(getPlan(1),true)}<section class="card pad stack"><div id="dailyCard" aria-live="polite">${dailyCard()}</div>
  <div class="row wraps">${left===null?picture(9):''}${ch('تغییر تمرکز درس‌ها','setup()')}<small>${u.focus.length?'وزن ۱٫۵ برابر برای '+u.focus.map(i=>S[i]).join('، '):'همهٔ درس‌ها با وزن عادی'}</small></div><h2>${left===null?'برای ساخت برنامه تاریخ هدف را وارد کن.':left>0?fa(left)+' روز تا هدف · '+new Date(u.target+'T12:00:00').toLocaleDateString('fa-IR'):left===0?'امروز روز هدف است.':'تاریخ هدف گذشته است.'}</h2>
- <details><summary>دلیل ترتیب برنامه</summary><p>ضریب درس را در فراوانی مبحث و در مجموع سهم خطا و ۰٫۲ ضرب می‌کنیم تا مرور مباحث قوی هم سهمی داشته باشد. تا ۵ سؤال متفاوت، سهم خطا برای تقسیم وقت ۰٫۵ فرض می‌شود. وزن با هر روز فاصله از آخرین تمرین یک بیست‌وهشتم بیشتر می‌شود و در ۲۸ روز به دو برابر می‌رسد. برای مبحث بدون تاریخ افزایش نداریم. وزن درس منتخب ۱٫۵ برابر است. تعداد تمرین‌ها با تقسیم هدف روزانه ضرب‌در روزهای باقی‌مانده متناسب با این وزن‌ها به دست می‌آید.</p></details>
- ${left>0?plan.filter(t=>t.suggested).map(t=>`<div class="flat edge" style="--c:${colors[t.s]}"><div class="row wraps">${link(esc(t.topic),`openTopic('${t.id}')`)}<b>${fa(t.suggested)} تمرین تا هدف</b></div><small>${t.subject} · ${explainPlan(t)}</small></div>`).join('')||'همهٔ پاسخ‌های ثبت‌شده درست‌اند. مرورهای موعددار را انجام بده.':''}</section>`;
+ <details><summary>دلیل ترتیب برنامه</summary><p>ضریب درس را در فراوانی مبحث و در مجموع سهم خطا و ۰٫۲ ضرب می‌کنیم تا مرور مباحث قوی هم سهمی داشته باشد. تا ۵ سؤال متفاوت، سهم خطا برای تقسیم وقت ۰٫۵ فرض می‌شود. وزن با هر روز فاصله از آخرین تمرین یک بیست‌وهشتم بیشتر می‌شود و در ۲۸ روز به دو برابر می‌رسد. برای مبحث بدون تاریخ افزایش نداریم. وزن درس منتخب ۱٫۵ برابر است. تعداد تمرین‌ها با تقسیم ظرفیت روزهای هفته تا آزمون پس از کسر کار امروز متناسب با این وزن‌ها به دست می‌آید.</p></details>
+ ${left>0?plan.filter(t=>t.suggested).map(t=>`<div class="flat edge" style="--c:${colors[t.s]}"><div class="row wraps">${link(esc(t.topic),`openTopic('${t.id}')`)}<b>${fa(t.suggested)} سهم از ظرفیت</b></div><small>${t.subject} · ${explainPlan(t)}</small></div>`).join('')||'همهٔ پاسخ‌های ثبت‌شده درست‌اند. مرورهای موعددار را انجام بده.':''}</section>`;
 }
 function saveGoal(){
  if(!$('#target').reportValidity())return;
  const n=+$('#goal').value;
- if(!Number.isInteger(n)||n<1||n>500)return toast('هدف روزانه را بین ۱ و ۵۰۰ انتخاب کن.');
+ if(!Number.isInteger(n)||n<1||n>500)return toast('سقف روزانه را بین ۱ و ۵۰۰ انتخاب کن.');
+ for(const el of [$('#minutes'),$('#hours'),$('#weeklyGoal')])if(!el.reportValidity())return;
+ const time=60*+$('#hours').value + +$('#minutes').value;
+ if(time<3||time>1440)return toast('زمان روزانه را بین ۳ دقیقه و ۲۴ ساعت وارد کن.');
+ const wk=parseWeek();if(wk===false)return;
+ if(wk)u.weekMinutes=wk;else delete u.weekMinutes;
+ u.minutes=time;u.weeklyGoal=+$('#weeklyGoal').value;
  u.goal=n;u.target=$('#target').value;save();render();
 }
 function notebook(){
  const list=Q.filter(reviewSet),dueCount=list.filter(isDue).length;
- return `<section class="card pad stack space"><h2>دفتر اشتباهات و مرور سؤال</h2>${coachNav()}${!list.length?picture(8):''}<p>غلط، نشان‌شده و حدسی · مرور پس از ۱، ۵، ۱۴ و ۳۰ روز. پاسخ درست و مطمئن در موعد مرور، نوبت را جلو می‌برد. غلط یا حدس از ابتدا شروع می‌شود.</p>
+ return `<section class="card pad stack space"><h2>دفتر اشتباهات و مرور سؤال</h2>${coachNav()}${!list.length?picture(8):''}<p>غلط، نشان‌شده و حدسی · مرور تطبیقی با FSRS. پاسخ درست و مطمئن در موعد مرور، نوبت را جلو می‌برد. غلط یا حدس از ابتدا شروع می‌شود.</p>
  <div class="flex wraps">${btn(fa(dueCount)+' مرور امروز',"filterBank(-1,-1,0,'due')")}${ch('همهٔ موارد '+fa(list.length),"filterBank(-1,-1,0,'notebook')")}${ch('حدسی‌ها',"filterBank(-1,-1,0,'guess')")}${ch('دریافت برای Anki','anki()')}</div>
  <details><summary>نوبت‌های بعدی</summary>${list.filter(q=>u.reviews[q.id]).sort((a,b)=>u.reviews[a.id].due.localeCompare(u.reviews[b.id].due)).map(q=>`<div class="row wraps">${link(fa(q.id)+' · '+q.topic,`go('practice','${q.id}')`)}<small>${new Date(u.reviews[q.id].due+'T12:00:00').toLocaleDateString('fa-IR')}</small></div>`).join('')}</details></section>`;
 }
