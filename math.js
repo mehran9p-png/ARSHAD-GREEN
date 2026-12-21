@@ -16,10 +16,20 @@ globalThis.TarazMath=(()=>{
    /^[آ-ی]/.test(x)?'<mtext dir="rtl">'+esc(x)+'</mtext>':mo(x);
  const frac=(n,d)=>'<mfrac>'+row(n)+row(d)+'</mfrac>';
  const tokenRE=new RegExp('['+sub+']+|['+sup+']+|[0-9۰-۹]+(?:[.٫][0-9۰-۹]+)?|[a-zA-Z]+[\\u0300-\\u036f]*|[آ-ی‌]+|[^\\s]','gu');
- const parts=x=>x.replaceAll('\\','∖').replaceAll('sqrt(','√(').replaceAll('∣','|').replaceAll('-','−').replaceAll("'",'′').replaceAll('÷','/').replaceAll('Σ','∑').replace(/\b(R)([fm])\b/g,'$1_$2').match(tokenRE)||[];
+ const parts=x=>x.replaceAll('\\','∖').replaceAll('sqrt(','√(').replaceAll('∣','|').replaceAll('-','−').replaceAll("'",'′').replaceAll('÷','/').replaceAll('Σ','∑').replaceAll('Π','∏').replace(/\b(R)([fm])\b/g,'$1_$2').match(tokenRE)||[];
  const open={'(':')','[':']','{':'}','⌊':'⌋','⌈':'⌉'};
  function compile(s){
-  const ts=parts(s);
+  // Source-specific notation. Both directions are evaluated separately.
+  const ts=parts(s.replace(/^([mb]\s*=\s*)lim(?=\s*f\(x\)\/x|\s*\[f\(x\)\s*[−-]\s*mx\])/g,'$1lim_{x→∞} ')
+
+   // These means are over all n data points.
+   .replaceAll('H = n/Σ(1/x) ≤ G = (∏x)^{1/n} ≤ A = Σx/n','H = n/Σ_{i=1}^n(1/xᵢ) ≤ G = (∏_{i=1}^n xᵢ)^{1/n} ≤ A = Σ_{i=1}^n xᵢ/n')
+   .replaceAll('Σ C(n, k) a^{n−k} bᵏ','Σ_{k=0}^n C(n, k) a^{n−k} bᵏ')
+   .replace(/lim (?=aₙ|bₙ|[|∣]a)/g,'lim_{n→∞} ')
+   .replace(/lim 2\/x · ln\(1\+4x\)/g,'lim_{x→0} 2/x · ln(1+4x)')
+   .replace(/Chebyshev:\s*≥/g,'Chebyshev: P(|X−μ|<kσ)≥')
+   .replace(/Mult\(n; p₁\.\.pₖ\)/g,'Mult(n; p₁,…,pₖ)')
+   .replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)).replaceAll('٫','.'));
   function isAbs(end){
    if(end==='|'||ts[i]==='_')return false;
    let depth=0;
@@ -51,6 +61,13 @@ globalThis.TarazMath=(()=>{
      v=row(mo(x)+inner+(closed?mo(close):''));
      items.push({x,v,inner,cells});continue;
     }
+    if((x==='′'||x==='″')&&items.length){
+     let n=x==='″'?2:1;
+     while(ts[i]==='′'){n++;i++}
+     const base=items.at(-1);
+     base.v=attr('msup',base.v+mo(n===2?'″':'′'.repeat(n)));
+     continue;
+    }
     if(x==='_'||x==='^'||sup.includes(x[0])||sub.includes(x[0])||x==='*'&&items.length&&(!ts[i]||/^[_=,)+×/\]}−<>]$/.test(ts[i]))){
      const isSub=x==='_'||sub.includes(x[0]),base=items.at(-1);
      let arg='';
@@ -81,6 +98,7 @@ globalThis.TarazMath=(()=>{
     if(x==='∫'||x==='∑'||x==='∏'||x==='lim')kind='big';
     if(x==='√'||x==='∛'||x==='∜')kind='root';
     if(x==='½'||x==='¼'||x==='¾')v=frac(atom(x==='¾'?'3':'1'),atom(x==='½'?'2':'4'));
+    else if(/^(rank|adj|det|Bin|Pois|Geo|HG|Mult|lim)$/.test(x))v='<mo form="prefix" lspace="0em" rspace="0.14em">'+x+'</mo>';
     else v=atom(x==='*'?'×':x==='~'?'∼':x);
 
     if(/^[A-Za-z]{2,}$/.test(x)&&/^[A-Za-z]{2,}$/.test(items.at(-1)?.x||''))items.push({x:' ',v:'<mspace width="0.25em"/>'});
@@ -88,7 +106,9 @@ globalThis.TarazMath=(()=>{
    }
    for(let n=items.length-2;n>=0;n--){
     const a=items[n],b=items[n+1];
-    if(a.x==='lim'&&b.x==='('&&b.inner.includes('→')){
+    if(a.x==='C'&&b.x==='('&&b.cells.length===2&&!b.plain){
+     a.v=row(mo('(')+'<mfrac linethickness="0">'+b.cells.map(row).join('')+'</mfrac>'+mo(')'));items.splice(n+1,1);
+    }else if(a.x==='lim'&&b.x==='('&&b.inner.includes('→')){
      a.v=attr('munder',a.v+row(b.inner));items.splice(n+1,1);
     }else if(a.kind==='root'){
      const take=/^(min|max|ln|cos|sin|exp)$/.test(b.x)&&items[n+2]?.x==='('?2:1;
@@ -120,6 +140,7 @@ globalThis.TarazMath=(()=>{
   for(let k=0;k<a.length;k++){
    const t=a[k],p=a[k-1];
    if(k&&k<a.length-1&&(t.kind==='cmp'||t.kind==='add'&&!['cmp','add','mul','big'].includes(p?.kind)||t.kind==='mul'&&s.length>35)){
+    if(s.startsWith('Chebyshev:')&&t.kind==='add') {chunks[chunks.length-1]+=t.v;continue}
     if(t.x===','||t.x===':'){chunks[chunks.length-1]+=t.v;chunks.push('');continue}
     chunks.push('');
    }
@@ -130,6 +151,8 @@ globalThis.TarazMath=(()=>{
  const formula=s=>'<span class="tm" dir="ltr" data-expr="'+esc(s)+'">'+compile(s)+'</span>';
  const scientific=/[=×÷^_√∛∜∫≥≤Σ∑∏≠±≈∞⇒⇔→∂∇∈∪∩²³¹⁰₀-ₜ⁴-⁹ᵃ-ᵿα-ωΔΩΛ]|[0-9۰-۹A-Za-z)]\s*[+−]\s*[\dA-Za-z(۰-۹]|\[\[|\b(?:lim|ln|log|exp|sin|cos|tan|det|Var|Cov|sqrt)\b|[A-Za-z]\([^)]+\)|\d!|\d%/u;
  function isMath(s){
+  if(/[ᵀⁿ∏Π]|[A-Za-z]\*(?=[ ,)=]|$)/.test(s))return true;
+  if(/\b(?:rank|det|adj|Bin|Pois|Geo|Mult|HG|C)\s*\(|[A-Za-z)](?:′|″)+|[ˣʰʳʸ]/u.test(s))return true;
   if(/V[123]\b/.test(s)&&/could|have|would/.test(s))return false;
   if(!/[0-9۰-۹Α-ωA-Za-z∫∑√∞]/.test(s))return false;
   if(/(?:dy|dx|dt)\/(?:dy|dx|dt)/.test(s))return true;
@@ -146,8 +169,16 @@ globalThis.TarazMath=(()=>{
  }
  // Isolate prose around unmarked equations. Keep exam IDs, English cloze blanks
  // and natural-language alternatives outside the mathematical grammar.
- const runs=/[\x20-\x7e۰-۹٫٪،Α-ω\u0300-\u036f\u1d00-\u1dff\u2070-\u209f\u2190-\u22ff²³¹½¼¾×÷′″ŷȳ⌊⌋⌈⌉…±]+/gu;
+ const runs=/[\x20-\x7e۰-۹٫٪،Α-ω\u0300-\u036f\u1d00-\u1dff\u2070-\u209f\u2190-\u22ffˣʰʳʸ²³¹½¼¾×÷′″ŷȳ⌊⌋⌈⌉…±]+/gu;
  function prose(s,forced=false){
+  if(/\bp\s*[-−]\s*value\b/i.test(s))return s.split(/(\bp\s*[-−]\s*value\b)/i).map((v,i)=>i%2?'<bdi dir="ltr" class="statLabel">p‑value</bdi>':prose(v,forced)).join('');
+  if(!s)return '';
+  // In RTL prose, treat a booklet year and question number as a single LTR label.
+  if(!forced&&/[ء-غف-يپچژگکۀی]/.test(s)&&/(?:1[34]\d{2}|۱[۳۴][۰-۹]{2})-\d{1,3}(?!\d)|۱[۳۴][۰-۹]{2}-[۰-۹]{1,3}(?![۰-۹])/.test(s))
+   return s.split(/((?:1[34]\d{2}|۱[۳۴][۰-۹]{2})-[0-9۰-۹]{1,3}(?![0-9۰-۹]))/).map((v,i)=>i%2?marked(v):prose(v)).join('');
+  if(/V[₁₂₃]/.test(s)&&!/=[^=]/.test(s))return s.split(/(V[₁₂₃])/).map((v,i)=>i%2?formula(v):prose(v)).join('');
+  if(!/[آ-ی]/.test(s)&&/[A-Za-z]+[₀-₉]/.test(s)&&/\b(?:that|should|would|have|could|to|be)\b/i.test(s))
+   return s.split(/([A-Za-z]+[₀-₉]+)/).map((v,i)=>i%2?formula(v):esc(v)).join('');
   if(/\b[A-Za-z]{3,} [A-Za-z]{2,}\b/.test(s)&&!/[آ-ی=×_∫Σ^√]/.test(s)){
    return esc(s).replace(/\b[0-9]+\/[0-9]+\b/g,x=>formula(x));
   }
@@ -169,6 +200,11 @@ globalThis.TarazMath=(()=>{
   }).join('');
  }
  function marked(s){
+  if(/^(?:\d{4}-\d{1,3}|[۰-۹]{4}-[۰-۹]{1,3})$/.test(s))return '<bdi dir="ltr" class="examRef">'+esc(s)+'</bdi>';
+  if(/^p\s*[-−]\s*value$/i.test(s))return prose(s);
+  if(/^[a-zA-Z]$|^V[₁₂₃]$|^[۰-۹0-9]+(?:[.٫][۰-۹0-9]+)?$/.test(s))return formula(s);
+  if(/^هارمونیک ≤ هندسی ≤ حسابی$/.test(s))return '<bdi class="orderNames" dir="ltr">'+s.split(' ≤ ').map(a=>'<bdi dir="rtl">'+esc(a)+'</bdi>').join(' ≤ ')+'</bdi>';
+  if(/[₀-₉]/.test(s)&&/\b(?:that|should|would|have|could|to|be)\b/i.test(s))return '<bdi dir="ltr">'+prose(s)+'</bdi>';
   if(/_[آ-ی]/.test(s)){
    const pat=/(F_\{α\/2\}\([^)]*\)|(?:df|MPS|\(O \/ I\))_[آ-ی‌]+(?: مقایسه)?(?:\s*=.*)?)/g;
    return s.split(pat).map((a,i)=>i%2?formula(a):prose(a)).join('');
@@ -179,13 +215,37 @@ globalThis.TarazMath=(()=>{
   return isMath(s)?prose(s,true):'<bdi dir="ltr">'+esc(s)+'</bdi>';
  }
  function inline(s,solution=false){
-  const re=solution?/~([^~]+)~/g:/`([^`]+)`|\*\*(.+?)\*\*/g;
+  s=String(s).replaceAll('बराबर','برابر')
+   .replace(/([A-Za-z])'(?=[A-Za-z])/g,'$1’').replace(/([A-Za-z)\]])'+/g,m=>m[0]+'′'.repeat(m.length-1)).replaceAll("'","’");
+  if(!solution&&/[آ-ی]/.test(s)){
+   // Match letters, never the decimal separator or percent sign inside Arabic runs.
+   s=s.replace(/([ء-غف-يپچژگکۀی])(?=[a-zA-Z0-9۰-۹])|([a-zA-Z0-9۰-۹])(?=[ء-غف-يپچژگکۀی])/gu,'$1$2 ')
+      .replace(/\x60,(?=\s|$)/g,'`،');
+  }
+  // Keep code tokens atomic, including stars used as optimality indices.
+  if(!solution)s=s.replace(/(?<!\*)\*(?!\*)«([^»]+)»\*/g,'«$1»').replace(/^(\(Paragraph \d+\))\*/, '$1');
+  const re=solution?/~([^~]+)~/g:/`([^`]+)`|\*\*(.+?)\*\*|(?<![\w*])\*(?![\s*])([^*]+?)(?<!\s)\*(?![\w*])/g;
   let out='',prev=0;
-  for(const m of String(s).matchAll(re)){
-   out+=prose(s.slice(prev,m.index))+(m[2]?'<strong>'+inline(m[2])+'</strong>':marked(m[1]));
+  const plain=x=>prose(solution?x:x.replaceAll('`','').replace(/\*\*/g,'').replace(/(?<![A-Za-z0-9Α-ω])\*/g,''));
+  for(const m of s.matchAll(re)){
+   const token=m[1],before=s[m.index-1]||'',after=s[m.index+m[0].length]||'';
+   out+=plain(s.slice(prev,m.index));
+   if(token&&/[آ-ی]/.test(before)&&/^[a-zA-Z0-9۰-۹]/.test(token))out+=' ';
+   if(m[2])out+='<strong>'+inline(m[2])+'</strong>';
+   else if(m[3])out+=/^[a-zA-Z& ]{1,20}$/.test(m[3])?'<em dir="ltr" class="termLabel">'+esc(m[3])+'</em>':'<em>'+inline(m[3])+'</em>';
+   else {
+    const body=token.includes('**')?inline(token):marked(token.replace(/(?<![A-Za-z0-9Α-ω])\*/g,''));
+    // Atomic inline-flex boxes otherwise allow a comma to start the next line.
+    if(!solution&&body.startsWith('<span class="tm"')&&/[،؛؟.!:]/.test(after)&&/[ء-غف-يپچژگکۀی]/.test(s)){
+     out+='<span class="mathWithStop" dir="rtl"><span>'+body+'</span><span>'+after+'</span></span>';
+     prev=m.index+m[0].length+1;continue;
+    }
+    out+=body;
+   }
+   if(token&&/[آ-ی]/.test(after)&&/[a-zA-Z0-9۰-۹)]$/.test(token))out+=' ';
    prev=m.index+m[0].length;
   }
-  return out+prose(s.slice(prev));
+  return out+plain(s.slice(prev));
  }
  return {inline,prose,formula,marked};
 })();

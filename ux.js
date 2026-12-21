@@ -21,7 +21,7 @@ function topicFigure(id){
  const src='visual/u'+String(id).padStart(2,'0')+'.svg';
  return `<figure class="uxDiagram" id="topicVisual"><div class="row wraps"><strong>${esc(title)}</strong>${link(ic('zoom',18)+' بزرگ‌نمایی',"zoom('"+src+"',0)")}</div>
  <img width="480" height="268" alt="${esc(title+'، '+note)}" src="${src}" decoding="async">
- <figcaption><strong>از این شکل چه بگیری</strong>${esc(note)}</figcaption></figure>`;
+ <figcaption><strong>از این شکل چه بگیری</strong>${studyInline(note)}</figcaption></figure>`;
 }
 function diagramLink(id){return '<p class="diagramRef">هنگام مطالعه به شکل '+link('«'+esc(diagramNotes[id][0])+'»',"jumpTo('topicVisual')")+' برگرد.</p>'}
 function uxPlayer(){
