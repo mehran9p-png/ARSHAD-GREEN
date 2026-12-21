@@ -67,31 +67,39 @@ function picture(i,cls='stamp'){
 }
 function streakDays(){
  const d=new Date();let n=0;
- if(!u.days[today()])d.setDate(d.getDate()-1);
- while(u.days[d.toLocaleDateString('sv-SE')]){n++;d.setDate(d.getDate()-1)}
+ if(!Object.keys(u.days[today()]||{}).length)d.setDate(d.getDate()-1);
+ while(Object.keys(u.days[d.toLocaleDateString('sv-SE')]||{}).length){n++;d.setDate(d.getDate()-1)}
  return n;
 }
 function getPlan(days){
  const groups=masteryGroups();
  const weights=config.subjects.map((s,i)=>({...s,weight:s.weight*(u.focus?.includes(i)?1.5:1)}));
- return TarazStudy.studyPlan(groups,weights,days,u.goal);
+ if(typeof horizon==='function'&&u.weekMinutes){
+  const slots=horizon(days,3,days===daysLeft()?pathDone():0);
+  const plan=TarazStudy.studyPlan(groups,weights,1,Math.max(1,slots));
+  if(!slots)plan.forEach(t=>t.suggested=0);
+  return plan;
+ }
+ return TarazStudy.studyPlan(groups,weights,days,typeof dailyLimit==="function"?dailyLimit():u.goal);
 }
 function unitRow(t,label){
  return `<button class="unit" style="--c:${colors[t.s]}" onclick="openTopic('${t.id}')"><span>${t.topic}<small>${t.subject}</small></span><strong>${label}${ic('arrow',16)}</strong></button>`
 }
 function dashboard(){
- const d=Object.keys(u.days[today()]||{}).length,streak=streakDays(),reviews=Q.filter(isDue).length,flashDue=due().length,last=u.history[0],days=daysLeft();
- const plan=getPlan(1),weak=plan.filter(x=>x.accuracy!==null&&x.accuracy<1).slice(0,3);
- const resume=u.exam?"go('test')":u.resume?`go('practice','${u.resume}')`:u.unit!=null?`go('unit',${u.unit})`:`go('unit',${firstTopic(u.last[0])})`;
- return todayPanel(d,streak,reviews,flashDue,days,resume)+(u.exam?'':routePanel(plan))+`
- <div class="quick">${!u.exam?ch(ic('book')+' آخرین مطالعه',resume):''}${ch(ic('exam')+' آزمون جدید',"go('exam')") }${ch(ic('review')+' دفتر اشتباهات',"go('review')") }${!u.exam||u.exam.helpers?ch(ic('chart')+' فرمول و محاسبه','openTools()'):''}</div>
- ${coachNav()}
- <section class="dash panels"><div class="card pad"><div class="row wraps"><h2>تمرین مبحثی</h2>${link('برنامهٔ کامل',"go('planner')")}</div>
- <div id="dailyCard" aria-live="polite">${dailyCard(plan)}</div>
- ${days>0?'<details><summary>توزیع پیشنهادی برای تمرین آزاد</summary>'+plan.filter(t=>t.suggested).map(t=>unitRow(t,fa(t.suggested)+' تمرین')).join('')+'</details>':link('ساخت برنامه','setup()')}</div>
- <div class="card pad"><h2>نیاز به تمرین بیشتر</h2>${weak.map(t=>unitRow(t,'دقت '+pct(t.accuracy,1))).join('')||`<div class="blankState"><p>${plan.some(t=>t.n>t.correct)?'داده کافی نیست. برای مقایسهٔ دقت، از هر مبحث دست‌کم ۵ سؤال متفاوت پاسخ بده.':'هنوز پاسخ غلطی در آخرین پاسخ‌ها نیست.'}</p></div>`}
- <hr><div class="row wraps"><b>آخرین آزمون</b>${last?link(esc(last.title)+' · '+percent(score(last.ids.map(id=>byId[id]),last.ans).p),`go('result','${last.id}')`):link('اولین آزمون را بساز',"go('exam')")}</div></div></section>
+ const plan=getPlan(1),ids=pathList(plan),w=workload(),due=dueIDs();
+ const weak=plan.filter(t=>t.accuracy!=null&&t.accuracy<1).sort((a,b)=>a.accuracy-b.accuracy).slice(0,3);
+ const resume=u.resume?`go('practice','${u.resume}')`:`go('unit',${u.unit??firstTopic(u.last[0])})`;
+ return `<div class="insightGrid">${todayPanel(plan,ids)}${weekPanel()}</div>
+ <div class="metrics">${[['review',fa(due.length)+' مرور','موعد امروز و قبل','review'],['book',fa(pathLeft())+' فعالیت','تا هدف امروز','planner'],['exam',w.days>0?fa(w.days)+' روز':'تاریخ آزمون',w.days>0?'تا کنکور':'تنظیم برنامه','planner']].map(([icon,a,b,k])=>`<button onclick="go('${k}')"><span>${ic(icon,22)}</span><div><strong>${a}</strong><small>${b}</small></div></button>`).join('')}</div>
+ ${w.days>0&&w.high?`<div class="caution">${shortLine(w)} · بازهٔ کسری ${fa(w.low)} تا ${fa(w.high)} فعالیت با فرض ۲ تا ۴ دقیقه ${link('جزئیات ظرفیت',"go('planner')")}</div>`:''}
+ <div class="insightGrid lower">${routePanel(plan)}
+ <section class="card pad stack weakBox"><div class="row wraps"><h2>کجا بیشتر تمرین کنم؟</h2>${link('نقشهٔ تسلط',"go('mastery')")}</div>
+ ${weak.map(t=>unitRow(t,precision(t)+' · '+fa(t.distinct)+' سؤال')).join('')||`<p>${plan.some(t=>t.accuracy!==null)?'در مباحث با دادهٔ کافی، خطایی ثبت نشده است.':'برای تشخیص نقطهٔ ضعف دادهٔ کافی نیست. از هر مبحث به ۵ سؤال متفاوت پاسخ بده.'}</p>`}
+ ${weak.length?'<small>کمترین دقت در همهٔ تلاش‌ها، پس از پاسخ به ۵ سؤال متفاوت در هر مبحث</small>':''}
+ ${ch(ic('note')+' دفتر اشتباهات',"go('mistakes')")}</section></div>
+ <div class="quick">${ch(ic('book')+' آخرین مطالعه',resume)}${ch(ic('exam')+' شبیه‌ساز کنکور',"go('exam')")}${!u.exam||u.exam.helpers?ch(ic('chart')+' فرمول و محاسبه','openTools()'):''}</div>
  <div class="row space"><h2>درس‌های من</h2>${link('همهٔ مباحث',"go('book')")}</div>${subjects()}
+ <div id="dailyCard" aria-live="polite">${dailyCard(plan)}</div>
  <div class="row space"><h2>دفترچه‌های کنکور</h2>${link('همهٔ سال‌ها',"go('sources')")}</div><div class="grid">${years.slice(0,4).map(y=>ch('کنکور '+fa(y)+tag(fa(countYear(y))+' سؤال'),`filterBank(-1,-1,${y})`,'card lift pad')).join('')}</div>`;
 }
 const lessonNames=Object.keys(Lessons);
@@ -116,15 +124,15 @@ function unitLinks(qs){
 let draft;
 function setup(step=1){
  if(step===1)draft={goal:u.goal,target:u.target,focus:u.focus||[]};
- const labels=['تاریخ آزمونت را انتخاب کن','هر روز چند فعالیت انجام می‌دهی؟','روی کدام درس‌ها تمرکز می‌کنی؟'];
- const body=step===1?`<label>تاریخ هدف<input type="date" max="9999-12-31" required min="${today()}" id="when" value="${draft.target}"></label>`:step===2?`<label>تعداد تمرین و مرور روزانه<input type="number" required min="1" max="500" id="daily" value="${draft.goal}"></label>`:
+ const labels=['تاریخ آزمونت را انتخاب کن','هر روز چقدر فرصت داری؟','روی کدام درس‌ها تمرکز می‌کنی؟'];
+ const body=step===1?`<label>تاریخ هدف<input type="date" max="9999-12-31" required min="${today()}" id="when" value="${draft.target}"></label>`:step===2?`<label>سقف فعالیت روزانه<input type="number" required min="1" max="500" id="daily" value="${draft.goal}"></label><label>زمان تمرین روزانه به دقیقه<input type="number" required id="duration" value="${budgetMinutes()}" min="3" max="1440"></label><small>هر فعالیت را ۳ دقیقه در نظر می‌گیریم. برنامه از ظرفیت زمان یا سقف تعداد فراتر نمی‌رود.</small>`:
  `<small>درس‌های منتخب یک و نیم برابر وزن می‌گیرند. برای وزن‌های عادی چیزی انتخاب نکن.</small>${order.map(s=>`<label class="focusRow"><input type="checkbox" value="${s}" ${draft.focus.includes(s)?'checked':''}>${S[s]}</label>`).join('')}`;
  pop(`<div class="stack"><div class="row">${tag('گام '+fa(step)+' از ۳')}${link('فعلاً رد شو','dismissIntro()')}</div><progress class="setupSteps" aria-label="پیشرفت راه‌اندازی" max="3" value="${step}"></progress><h2>${labels[step-1]}</h2>${body}${btn(step===3?'مشاهدهٔ برنامه':'ادامه',`advance(${step})`)}</div>`,'intro');
 }
 function advance(step){
  if(step===1||step===2){
   const input=$(step===1?'#when':'#daily');if(!input.reportValidity())return;
-  if(step===1)draft.target=input.value;else draft.goal=+input.value;
+  if(step===1)draft.target=input.value;else {if(!$('#duration').reportValidity())return;draft.goal=+input.value;draft.minutes=+$('#duration').value;}
   setup(step+1);return;
  }
  draft.focus=[...modal.querySelectorAll('input:checked')].map(e=>+e.value);
@@ -202,7 +210,7 @@ function financeLesson(t,qs,d,books=null){
  const paragraph=studyParagraph;
  const jump=n=>"jumpTo('guide"+n+"')";
  parts[0]=paragraph('از این مبحث '+fa(qs.length)+' سؤال در بانک '+ (study?S[q.s]:risk?'مدیریت سرمایه‌گذاری و ریسک':'مدیریت مالی')+' دارید.');
- let task=0,recIndex=0;
+ let task=0,tipIndex=0,recIndex=0;
  const sub=s=>esc(s).replaceAll('  •  ','<br>').replaceAll('ᵈ','<sub>d</sub>').replaceAll('ᵖ','<sub>p</sub>').replaceAll('ᵉ','<sub>e</sub>').replaceAll('ᴸ','<sub>L</sub>').replaceAll('ᵁ','<sub>U</sub>');
  for(const line of studyBlocks(lines)){
   if(typeof line!=='string'){parts[k]+=line.html;continue}
@@ -229,7 +237,7 @@ function financeLesson(t,qs,d,books=null){
    case '=':{const lb=line.lastIndexOf('|');const eq=lb>0?line.slice(1,lb):line.slice(1),ex=lb>0?line.slice(lb+1):'';k=2;parts[k]+='<div class="relation"><div dir="ltr">'+sub(eq)+'</div>'+paragraph(ex)+'</div>';}break;
    case '+':k=3;parts[k]+='<h3>'+fa(++j)+' ・ '+esc(line.slice(1))+'</h3>';break;
    case '!':k=4;parts[k]+='<div class="snare">'+link('آزمون '+fa(byId[a].y)+'، سؤال '+fa(byId[a].n),"go('practice','"+a+"')")+paragraph(b)+'</div>';break;
-   case '*':k=5;parts[k]+=paragraph(line.slice(1));break;
+   case '*':k=5;parts[k]+=paragraph(line.slice(1))+recallButton('tip'+q.lessonId+'-'+tipIndex++);break;
    case '?':k=6;parts[k]+=(study?'<details class="selfCheck"><summary dir="auto">'+studyInline(a)+'</summary>'+paragraph(b)+'</details>':'<details class="recall"><summary dir="auto">'+studyInline(a)+'</summary><p dir="auto">'+studyInline(b)+'</p></details>').replace('</details>',recallButton('rec'+q.lessonId+'-'+recIndex++)+'</details>');break;
    default:parts[k]+=paragraph(line);
   }
