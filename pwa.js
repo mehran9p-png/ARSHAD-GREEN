@@ -6,9 +6,18 @@ if(window.isSecureContext&&/^https?:$/.test(location.protocol)&&'serviceWorker' 
   if(u.exam)return true;
   try{return !!JSON.parse(localStorage.getItem(key))?.exam}catch{return false}
  }
+ let stall;
+ function watchInstall(){
+  clearTimeout(stall);
+  if(info.dataset.ready)return;
+  stall=setTimeout(()=>{
+   info.textContent='آماده‌سازی متوقف شده است. اتصال و فضای آزاد را بررسی کن.';
+   retry();
+  },110000);
+ }
  function retry(){
   const b=document.createElement('button');b.className='link';b.textContent='تلاش دوباره';
-  b.onclick=()=>{if(inExam())return toast('پس از پایان آزمون دوباره تلاش کن.');if(sw.controller)poll();else location.reload()};
+  b.onclick=()=>{if(inExam())return toast('پس از پایان آزمون دوباره تلاش کن.');if(sw.controller){info.textContent='تلاش دوباره برای آماده‌سازی آفلاین';watchInstall();poll()}else location.reload()};
   info.append(' ',b);
  }
  function displayNotice(){notice.hidden=!(waiting||pending)}
@@ -19,6 +28,14 @@ if(window.isSecureContext&&/^https?:$/.test(location.protocol)&&'serviceWorker' 
  sw.addEventListener('message',({data})=>{
   if(data?.type==='taraz-reload'&&requested){requested=false;if(!inExam())location.reload();return}
   if(data?.type!=='taraz-status')return;
+  if(data.progress){
+   if(!info.dataset.ready){
+    watchInstall();
+    info.textContent='در حال آماده‌سازی آفلاین · '+fa(data.progress)+' از '+fa(data.total)+' فایل';
+   }
+   return;
+  }
+  clearTimeout(stall);
   pending=!!data.pending;displayNotice();
   info.textContent=data.active?'آمادهٔ استفادهٔ آفلاین · '+fa((data.size/1000000).toFixed(1))+' مگابایت · '+data.active:'دانلود آفلاین کامل نشد. پس از اتصال دوباره صفحه را باز کن.';
   info.dataset.ready=data.active||'';if(!data.active)retry();
@@ -38,20 +55,26 @@ if(window.isSecureContext&&/^https?:$/.test(location.protocol)&&'serviceWorker' 
  window.addEventListener('online',poll);
  // Check the same-origin version list on long sessions, outside timed work.
  setInterval(()=>{if(!document.hidden&&!inExam()&&navigator.onLine)poll()},3600000);
- window.addEventListener('load',async()=>{
+ async function boot(){
+  watchInstall();
   info.textContent='در حال آماده‌سازی آفلاین · تا پایان دریافت، اتصال را حفظ کن.';
   try{
    registration=await sw.register('./sw.js',{scope:'./',updateViaCache:'none'});
+   // A controllerchange can occur before register() settles or be missed
+   // on a restored page. Request the cached status independently of network.
+   sw.ready.then(reg=>reg.active?.postMessage({type:'taraz-status-request'}));
    const observe=()=>{
     const installing=registration.installing;
     installing?.addEventListener('statechange',()=>{
      if(installing.state==='redundant'&&!sw.controller)info.textContent='دانلود آفلاین کامل نشد. اتصال و فضای آزاد را بررسی کن و صفحه را دوباره باز کن.';
-     if(installing.state==='redundant'&&!sw.controller)retry();
+     if(installing.state==='redundant'&&!sw.controller){clearTimeout(stall);retry()}
      checkWorker();
     });
    };
    observe();registration.addEventListener('updatefound',observe);
    checkWorker();poll();
-  }catch{info.textContent='ذخیرهٔ آفلاین در این مرورگر در دسترس نیست.';retry()}
- });
+  }catch{clearTimeout(stall);info.textContent='ذخیرهٔ آفلاین در این مرورگر در دسترس نیست.';retry()}
+  }
+ if(document.readyState==='complete')boot();else window.addEventListener('load',boot,{once:true});
+ window.addEventListener('pageshow',e=>{if(e.persisted)poll()});
 }

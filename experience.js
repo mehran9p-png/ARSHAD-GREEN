@@ -1,6 +1,6 @@
 // Study text is plain data. Escape it before adding emphasis and directional isolates.
 function studyInline(s){
- return esc(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/`([^`]+)`/g,'<bdi dir="ltr">$1</bdi>')
+ return TarazMath.inline(s)
 }
 function studyParagraph(s){
  const blocks=['']
@@ -14,13 +14,13 @@ function studyTable(rows){
  let [label,...cols]=rows[0]
  const type=label.match(/^([JTV]):/)?.[1]||'', words=type==='V'
  label=label.replace(/^[JTV]:/,'').trim()
- const cell=(c,n)=>'<td data-col="'+esc(cols[n])+'" dir="auto">'+studyInline(c)+'</td>'
+ const cell=(c,n)=>'<td data-col="'+esc(cols[n])+'" dir="auto"><span aria-hidden="true" class="mobileLabel">'+studyInline(cols[n]||'')+'</span>'+studyInline(c)+'</td>'
  const row=r=>'<tr>'+r.map(cell).join('')+'</tr>'
- const intro='<div class="row wraps"><strong>'+esc(label)+'</strong>'+
+ const intro='<div class="row wraps"><strong>'+studyInline(label)+'</strong>'+
  (words?ch('مرور فعال','wordMode(this)','chip'):'')+'</div>'
  const deck=words?'<div class="wordDeck" hidden>'+rows.slice(1).map(([w,m,x])=>'<details><summary dir="ltr">'+studyInline(w)+'</summary><div dir="auto">'+studyInline(m)+'</div><p dir="ltr">'+studyInline(x)+'</p></details>').join('')+ch('دور تازه با ترتیب دیگر','shuffleWords(this)','chip')+'</div>':''
- return '<section class="studyTable '+(type?'type'+type:'')+(cols.length>3||words?' multi':'')+'">'+intro+deck+
- '<table aria-label="'+esc(label)+'"><thead><tr>'+cols.map(c=>'<th scope="col">'+esc(c)+'</th>').join('')+'</tr></thead><tbody>'+rows.slice(1).map(row).join('')+'</tbody></table></section>'
+ return '<section class="studyTable '+(type?'type'+type:'')+(cols.length>3||words||rows.some(row=>row.some(v=>/[=^_√∑Σ∫]/.test(v)))?' multi':'')+'">'+intro+deck+
+ '<table aria-label="'+esc(label)+'"><thead><tr>'+cols.map(c=>'<th scope="col">'+studyInline(c)+'</th>').join('')+'</tr></thead><tbody>'+rows.slice(1).map(row).join('')+'</tbody></table></section>'
 }
 function wordMode(button){
  const box=button.closest('.studyTable'),deck=box.querySelector('.wordDeck')
@@ -211,31 +211,31 @@ function financeLesson(t,qs,d,books=null){
  const jump=n=>"jumpTo('guide"+n+"')";
  parts[0]=paragraph('از این مبحث '+fa(qs.length)+' سؤال در بانک '+ (study?S[q.s]:risk?'مدیریت سرمایه‌گذاری و ریسک':'مدیریت مالی')+' دارید.');
  let task=0,tipIndex=0,recIndex=0;
- const sub=s=>esc(s).replaceAll('  •  ','<br>').replaceAll('ᵈ','<sub>d</sub>').replaceAll('ᵖ','<sub>p</sub>').replaceAll('ᵉ','<sub>e</sub>').replaceAll('ᴸ','<sub>L</sub>').replaceAll('ᵁ','<sub>U</sub>');
+ const sub=s=>TarazMath.prose(s,true);
  for(const line of studyBlocks(lines)){
   if(typeof line!=='string'){parts[k]+=line.html;continue}
   if(line.startsWith('**')){parts[k]+=paragraph(line);continue}
-  const bar=line.indexOf('|');
+  const bar=line.replace(/`[^`]+`/g,part=>' '.repeat(part.length)).indexOf('|');
   const a=bar>0?line.slice(1,bar):line.slice(1),b=bar>0?line.slice(bar+1):'';
   switch(line[0]){
    case '§':{
     const [src,fAlt,fCap,fw,fh]=line.slice(1).split('|');
     const isW=src.endsWith('.webp');
-    parts[k]+='<figure class="inlineFig"><img loading="lazy" decoding="async" width="'+(fw||(isW?900:600))+'" height="'+(fh||(isW?520:420))+'" src="figures/'+esc(src)+'" alt="'+esc(fAlt)+'"><figcaption>'+esc(fCap)+'</figcaption></figure>';
+    parts[k]+='<figure class="inlineFig"><img loading="lazy" decoding="async" width="'+(fw||(isW?900:600))+'" height="'+(fh||(isW?520:420))+'" src="figures/'+esc(src)+'" alt="'+esc(fAlt)+'"><figcaption>'+studyInline(fCap)+'</figcaption>'+figureMath(src)+'</figure>';
    }break;
    case '@':parts[k]+='<h4>'+studyInline(line.slice(1))+'</h4>';break;
    case '&':parts[k]+='<div class="relation localMath"><div dir="ltr">'+sub(a)+'</div>'+(b?paragraph(b):'')+'</div>';break;
    case '^':parts[k]+='<details class="tryIt"><summary><strong>تمرین '+fa(++task)+'</strong><span dir="auto">'+studyInline(a)+'</span><small>مشاهدهٔ پاسخ</small></summary>'+paragraph(b)+recallButton('rec'+q.lessonId+'-'+recIndex++)+'</details>';break;
-   case '>':parts[k]+='<p class="sample" dir="ltr">'+esc(line.slice(1))+'</p>';break;
+   case '>':parts[k]+='<p class="sample" dir="ltr">'+studyInline(line.slice(1))+'</p>';break;
    case ':':if(k!==2||line.startsWith('::')){
     const rows=tables[chartIndex++];
     k=2;
-    parts[k]+='<div class="relation compareBox"><table><thead><tr>'+rows[0].map(cell=>'<th scope="col">'+esc(cell)+'</th>').join('')+'</tr></thead><tbody>'+rows.slice(1).map(row=>'<tr>'+row.map((cell,n)=>n?'<td dir="auto">'+studyInline(cell)+'</td>':'<th scope="row" dir="auto">'+studyInline(cell)+'</th>').join('')+'</tr>').join('')+'</tbody></table></div>';
+    parts[k]+='<div class="relation compareBox"><table><thead><tr>'+rows[0].map(cell=>'<th scope="col">'+studyInline(cell)+'</th>').join('')+'</tr></thead><tbody>'+rows.slice(1).map(row=>'<tr>'+row.map((cell,n)=>n?'<td dir="auto">'+studyInline(cell)+'</td>':'<th scope="row" dir="auto">'+studyInline(cell)+'</th>').join('')+'</tr>').join('')+'</tbody></table></div>';
    }break;
    case '~':parts[k]+='<div class="relation"><div dir="ltr">'+esc(a)+'<br>'+esc(b)+'</div></div>';break;
-   case '#':k=1;parts[k]+='<h3>'+esc(line.slice(1))+'</h3>';break;
-   case '=':{const lb=line.lastIndexOf('|');const eq=lb>0?line.slice(1,lb):line.slice(1),ex=lb>0?line.slice(lb+1):'';k=2;parts[k]+='<div class="relation"><div dir="ltr">'+sub(eq)+'</div>'+paragraph(ex)+'</div>';}break;
-   case '+':k=3;parts[k]+='<h3>'+fa(++j)+' ・ '+esc(line.slice(1))+'</h3>';break;
+   case '#':k=1;parts[k]+='<h3>'+studyInline(line.slice(1))+'</h3>';break;
+   case '=':{const lb=line.replace(/`[^`]+`/g,v=>' '.repeat(v.length)).lastIndexOf('|');const eq=lb>0?line.slice(1,lb):line.slice(1),ex=lb>0?line.slice(lb+1):'';k=2;parts[k]+='<div class="relation"><div dir="ltr">'+sub(eq)+'</div>'+paragraph(ex)+'</div>';}break;
+   case '+':k=3;parts[k]+='<h3>'+fa(++j)+' ・ '+studyInline(line.slice(1))+'</h3>';break;
    case '!':k=4;parts[k]+='<div class="snare">'+link('آزمون '+fa(byId[a].y)+'، سؤال '+fa(byId[a].n),"go('practice','"+a+"')")+paragraph(b)+'</div>';break;
    case '*':k=5;parts[k]+=paragraph(line.slice(1))+recallButton('tip'+q.lessonId+'-'+tipIndex++);break;
    case '?':k=6;parts[k]+=(study?'<details class="selfCheck"><summary dir="auto">'+studyInline(a)+'</summary>'+paragraph(b)+'</details>':'<details class="recall"><summary dir="auto">'+studyInline(a)+'</summary><p dir="auto">'+studyInline(b)+'</p></details>').replace('</details>',recallButton('rec'+q.lessonId+'-'+recIndex++)+'</details>');break;
@@ -245,7 +245,7 @@ function financeLesson(t,qs,d,books=null){
  const figSrc=typeof i==='string'?i:(study?'study-'+i+'.svg':risk?'risk-'+i+'.svg':'finance-'+i+'.webp');
  const isWebp=figSrc.endsWith('.webp');
  const figW=isWebp?(typeof i==='string'?900:1200):600,figH=isWebp?(typeof i==='string'?520:660):420;
- parts[0]+=topicFigure(q.lessonId)+'<figure class="referenceFigure"><img width="'+figW+'" height="'+figH+'" src="figures/'+esc(figSrc)+'" alt="'+esc(alt)+'"><figcaption>'+esc(caption)+'</figcaption></figure>';
+ parts[0]+=topicFigure(q.lessonId)+'<figure class="referenceFigure"><img width="'+figW+'" height="'+figH+'" src="figures/'+esc(figSrc)+'" alt="'+esc(alt)+'"><figcaption>'+studyInline(caption)+'</figcaption>'+figureMath(figSrc)+'</figure>';
  parts[1]=diagramLink(q.lessonId)+parts[1];
  parts[6]+=btn('تمرین '+fa(qs.length)+' سؤال همین مبحث '+ic('arrow'),"openTopic('"+q.id+"')");
  parts[7]=Array.isArray(chapter)
@@ -258,10 +258,159 @@ function financeLesson(t,qs,d,books=null){
   const stepLinks=headings.map((h,n)=>ch(h,jump(1).replace('guide1','step'+(n+1)),'guideLink')).join('');
   parts[1]='<details class="stepList"><summary>انتخاب سرفصل · '+fa(headings.length)+' بخش</summary>'+stepLinks+'</details>'+parts[1];
  }
- const past='<details class="oldDeck"><summary>کارت‌های مرور قبلی</summary>'+Lessons[t].cards.map(([front,back])=>'<details class="recall"><summary>'+esc(front)+'</summary><p>'+esc(back)+'</p></details>').join('')+'</details>';
+ const past='<details class="oldDeck"><summary>کارت‌های مرور قبلی</summary>'+Lessons[t].cards.map(([front,back])=>'<details class="recall"><summary>'+studyInline(front)+'</summary><p>'+studyInline(back)+'</p></details>').join('')+'</details>';
  const toc=titles.map((v,n)=>ch(fa(n+1)+'  '+v,jump(n),'guideLink')).join('');
  return head(t,S[q.s]+' · جزوهٔ کنکور · '+fa(qs.length)+' سؤال',link('خلاصهٔ فصل و یادداشت‌ها',"go('lesson',"+q.s+","+q.b+")"))+
  '<section class="split '+(study?'studyGuide':'financeGuide')+'"><article class="card pad unitBody"><details class="miniGuide"><summary>فهرست این درسنامه</summary>'+toc+'</details>'+
  parts.map((part,n)=>'<section id="guide'+n+'"><h2><span>'+fa(n+1)+'</span>'+titles[n]+'</h2>'+part+'</section>').join('')+
  (study?past:'')+'</article><aside class="card pad"><div class="guideNav"><h3>مسیر مطالعه</h3>'+toc+'</div><h3>سؤال‌های این مبحث</h3><div class="unitQuestions">'+qs.map(z=>ch(fa(z.y)+' · '+fa(z.n),"go('practice','"+z.id+"')",'chip')).join('')+'</div>'+(study?'':past)+'</aside></section>';
+}
+
+// Expanded, accessible setting of compact diagram labels. Do not modify the guide data.
+const diagramExpressions={
+ "acct-43-partnership.svg": [
+  "N×rate/(1+rate)"
+ ],
+ "econ-19-elasticity.svg": [
+  "MR = P(1 − 1/|Ed|)"
+ ],
+ "econ-19-sd-welfare.svg": [
+  "P = 24 − Q/3 • P = 4 + Q/2",
+  "Es = 4/3"
+ ],
+ "econ-20-consumer-eq.svg": [
+  "MRS = MUₓ/MUᵧ = Y/X = Pₓ/Pᵧ = ۲/۳",
+  "۲/۳"
+ ],
+ "econ-20-prod-isoquant.svg": [
+  "ε = MP/AP",
+  "MRTS = MPₗ/MPₖ = w/r = ۶/۲ = ۳",
+  "AVC = w/AP • MC = w/MP"
+ ],
+ "econ-21-monopoly-comp.svg": [
+  "L = (P − MC)/P = (60 − 36)/60 = 0.4 = 1/|ε|"
+ ],
+ "econ-22-keynes-is.svg": [
+  "k = 1/(1 − z) • (1 − c)/(1 − z)"
+ ],
+ "econ-23-islm-policy.svg": [
+  "IS₀: i = 12 − Y/20 • LM₀: i = Y/20 • IS₁: i = 15 − Y/20"
+ ],
+ "econ-23-money-adas.svg": [
+  "M/P"
+ ],
+ "fin-24-timeline.svg": [
+  "P₃ = CF₄ / (k - g)"
+ ],
+ "fin-24-tvom.svg": [
+  "PV(1+r)^t"
+ ],
+ "fin-26-capstruct.svg": [
+  "D/V"
+ ],
+ "fin-27-gordon-growth.svg": [
+  "E₁/k = ۵۰۰"
+ ],
+ "fin-29-eoq-miller-orr.svg": [
+  "C* = √(2bT / i)",
+  "H = 3Z* - 2L • E(C) = (4Z* - L)/3"
+ ],
+ "fin-30-dupont-growth.svg": [
+  "D/E"
+ ],
+ "fin-31-risk-return.svg": [
+  "CV = σ / E(R)",
+  "CV(A) = 8 / 10 = 0.80",
+  "CV(B) = 8 / 20 = 0.40"
+ ],
+ "math-08-integral-area.svg": [
+  "۴/۳",
+  "۴/۳ + ۴/۳ = ۸/۳",
+  "CS=16/3",
+  "CS = ∫₀² (20 − q² − 16) dq = ۱۶/۳"
+ ],
+ "math-08-limits-deriv.svg": [
+  "−۱/۹",
+  "(2x²+3)/(x−1)",
+  "m = lim f(x)/x • b = lim[f(x) − mx]"
+ ],
+ "math-09-linear-systems.svg": [
+  "(3−3t/2, 1+t/2, t)"
+ ],
+ "math-09-matrix-det.svg": [
+  "Cⱼᵢ / det A",
+  "(-1)^(i+j)",
+  "−۲/۱۳",
+  "det(A⁻¹)=1/det(A)"
+ ],
+ "math-10-continuous-dist.svg": [
+  "σ=√(npq)",
+  "1 − 1/k²"
+ ],
+ "math-10-discrete-dist.svg": [
+  "σ²/μ = 1−p • σ²/μ = 1/p"
+ ],
+ "math-10-prob-bayes.svg": [
+  "18/32 = 9/16",
+  "wᵢ = pᵢ/(1−pᵢ) • wᵢ / Σwⱼ"
+ ],
+ "math-11-regression-corr.svg": [
+  "b_yx = −1.2 • b_xy = −12/18 = −2/3 • R² = b_yx · b_xy = 0.80"
+ ],
+ "math-11-skew-box.svg": [
+  "f/w",
+  "Sk₂ = 3(μ − Me)/σ • B = (Q₃ + Q₁ − 2Q₂)/(Q₃ − Q₁) • γ₂ = μ₄/σ⁴ − 3"
+ ],
+ "math-12-sampling-ci.svg": [
+  "Var(x̄) = (1 − n/N)·S²/n",
+  "n = (zσ/d)²"
+ ],
+ "mgmt-15-process-vroom.svg": [
+  "MPS = [(V + I + S) / 3] × A × F"
+ ],
+ "mgmt-17-strategy-portfolio.svg": [
+  "tₑ = (O + 4M + P) / 6"
+ ],
+ "mgmt-18-comm-networks.svg": [
+  "n(n − 1)/2"
+ ],
+ "risk-32-cal.svg": [
+  "σ_p",
+  "E(R_p)",
+  "R_f"
+ ],
+ "risk-32-frontier.svg": [
+  "σ_p",
+  "E(R_p)"
+ ],
+ "risk-33-cml-sml.svg": [
+  "σ_p"
+ ],
+ "risk-35-binomial-swap.svg": [
+  "S_u = 120 • C_u = 20",
+  "S_d = 80 • C_d = 0",
+  "Δ = (20−0)/(120−80) = 0.5",
+  "C₀ = (0.5×100) − 40/1.1"
+ ],
+ "risk-35-options-payoff.svg": [
+  "S_T"
+ ],
+ "risk-35-strategies.svg": [
+  "S_T"
+ ],
+ "risk-36-performance.svg": [
+  "(Rp − Rf) / σp",
+  "(Rp − H) / DD",
+  "αp / σ(ep)"
+ ],
+ "risk-37-margin-short.svg": [
+  "Margin = (P×N − L) / (P×N)",
+  "P_call = L / [N × (1 − MMR)]",
+  "Margin = (Cash − P×N) / (P×N)",
+  "P_call = Cash / [N × (1 + MMR)]"
+ ]
+};
+function figureMath(src){
+ const lines=diagramExpressions[src];
+ return lines?'<details class="figureMath"><summary>نمای درشت روابط شکل</summary><div dir="ltr">'+lines.map(v=>TarazMath.prose(v,true)).join('<br>')+'</div></details>':'';
 }
