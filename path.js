@@ -8,6 +8,10 @@ lessonNames.forEach((name,unit)=>{
   if(line.startsWith('*')&&!line.startsWith('**')){
    const id='tip'+unit+'-'+tip++,back=line.slice(1),words=back.split(/\s+/);
    const front='نکتهٔ '+tip.toLocaleString('fa-IR')+' را کامل کن. '+words.slice(0,Math.min(6,Math.floor(words.length/2))).join(' ')+' …';
+   if(unit===46&&tip<=4&&typeof teaching!=='undefined'){
+    const [prompt,answer]=teaching.passage[tip-1];
+    tips.set(id,{id,unit,title:name,type:'نکتهٔ متن',front:prompt,back:answer});continue;
+   }
    tips.set(id,{id,unit,title:name,type:'جملهٔ کلیدی',front,back});
   }
   if(!['?','^'].includes(line[0]))continue;
@@ -38,7 +42,7 @@ function completeReading(){
  enrollTips(a.unit);earn(a.id,5);save();nextStep();
 }
 function readStep(a){
- return `<article class="card pad readingBlock"><h2>${esc(a.title)}</h2>${a.lines.map(studyParagraph).join('')}
+ return `<article class="card pad readingBlock"><h2>${esc(a.title)}</h2>${a.lines.map(v=>studyParagraph(v.replace(/^[-#] */,'').replace(/ • /g,' ـ '))).join('')}
  <h3>جمله‌های کلیدی</h3>${[...tips.values()].filter(t=>t.unit===a.unit).map(t=>studyParagraph(t.back)).join('')}
  <small>با ثبت مطالعه، نکته‌های تازهٔ این مبحث برای مرور فردا به صف اضافه می‌شوند. این گام فقط شروع مبحث است.</small><div class="flex wraps">${btn('خواندم و ادامه می‌دهم','completeReading()')}${link('درسنامهٔ کامل',`go('unit',${a.unit})`)}</div></article>`;
 }
@@ -123,9 +127,9 @@ function routePanel(plan,expanded=false){
  }
  const show=(list,start=0)=>list.map((g,i)=>'<li><span class="stepNo">'+fa(start+i+1)+'</span><div><b>'+esc(g.title)+'</b><small>'+fa(g.count)+' فعالیت · حدود '+fa(g.count*3)+' دقیقه</small><small>'+g.reason+'</small></div>'+(g.unit!=null?link('درسنامه',"go(\'unit\',"+g.unit+")"):link('مرور',"go('review')"))+'</li>').join('');
  const num=ids.filter(id=>ready.has(id)).length;
- const cta=ids.length?btn((pathActive()?'ادامهٔ برنامه':'شروع برنامه')+ic('arrow',16),'startPath()'):due.length?btn('مرور باقی‌مانده',"go('session','review')"):ch('مرور آزاد',"go('review')");
+ const cta=!expanded&&page==='home'?link('جزئیات برنامه '+ic('arrow',16),"go('planner')"):ids.length?btn((pathActive()?'ادامهٔ برنامه':'شروع برنامه')+ic('arrow',16),'startPath()'):due.length?btn('مرور باقی‌مانده',"go('session','review')"):ch('مرور آزاد',"go('review')");
  return '<section class="card pad routePanel"><div class="row wraps"><div><small>مسیر امروز · '+fa(pathDone())+' از '+fa(dailyLimit())+'</small><h2>'+
- (ids.length?fa(ids.length*3)+' دقیقه · '+fa(num)+' مرور و '+fa(ids.length-num)+' فعالیت دیگر':pathLeft()?'فعالیت تازه‌ای در صف نیست':dailyLimit()?'هدف امروز کامل شد':'روز استراحت')+'</h2></div>'+cta+'</div>'+
+ (ids.length?fa(ids.length*3)+' دقیقه · '+fa(ids.length)+' فعالیت'+(num?' شامل '+fa(num)+' مرور':''):pathLeft()?'فعالیت تازه‌ای در صف نیست':dailyLimit()?'هدف امروز کامل شد':'روز استراحت')+'</h2></div>'+cta+'</div>'+
  bar(Math.min(pathDone(),dailyLimit()),dailyLimit())+(parts.length?'<ol class="road">'+show(parts.slice(0,expanded?8:3))+'</ol>':'')+
  (parts.length>(expanded?8:3)?'<details><summary>بقیهٔ برنامه</summary><ol class="road">'+show(parts.slice(expanded?8:3),expanded?8:3)+'</ol></details>':'')+
  (due.length>num?'<small>'+fa(due.length-num)+' مرور خارج از ظرفیت این مسیر است و در صف می‌ماند.</small>':'')+
@@ -161,6 +165,12 @@ function recallButton(id){
  return `<label class="memoryTag"><input type="checkbox" ${u.recalls?.[id]?'checked':''} onchange="schedulePrompt('${id}',this)"><span>${recallText(id)}</span></label>`;
 }
 let activeStep=null;
+function passageFor(a){
+ const m=/^rec46-(\d+)$/.exec(a.id);
+ if(!m||+m[1]>=16)return '';
+ const start=+m[1]<12?0:2;
+ return '<div class="flat" lang="en" dir="ltr">'+StudyGuides[46][5].filter(x=>x.startsWith('*(Paragraph')).slice(start,start+2).map(x=>'<p>'+esc(x.replace(/\*/g,''))+'</p>').join('')+'</div>';
+}
 function session(mode){
  if(u.exam)return head('آزمون در جریان است')+btn('ادامهٔ آزمون',"go('test')");
  const daily=mode==='daily',dest=daily?'planner':'review',title=daily?'برنامهٔ امروز':'مرور یکپارچه';
@@ -178,7 +188,7 @@ function session(mode){
   pool=[a.q];idx=pg=chosen=0;intent='';revealed=false;reviewing=null;
   return lead+label+'<div id="play">'+player()+'</div>';
  }
- return lead+'<article class="card pad stack memory">'+label+'<h2 dir="auto">'+studyInline(a.front)+'</h2><p class="sub">پاسخ را از حافظه بگو و سپس با جواب مقایسه کن.</p>'+
+ return lead+'<article class="card pad stack memory">'+label+passageFor(a)+'<h2 dir="auto">'+studyInline(a.front)+'</h2><p class="sub">پاسخ را از حافظه بگو و سپس با جواب مقایسه کن.</p>'+
  btn('نمایش پاسخ','revealMemory(this)')+'<div hidden id="memoryBack"><div class="flat">'+studyParagraph(a.back)+'</div><div class="flex wraps">'+ratingButtons(a)+'</div></div></article>';
 }
 function memoryDelay(a,pass){
@@ -205,12 +215,12 @@ function stepActions(q){
 }
 function overflowHint(n){
  const spill=Math.max(0,n-pathLeft());
- return '<small>ظرفیت باقی‌ماندهٔ امروز '+fa(pathLeft())+' فعالیت · سرریز '+fa(spill)+' مرور'+(spill?'، بدون حذف یا تغییر موعد':'')+'</small>';
+ return spillDates()+ '<small>ظرفیت باقی‌ماندهٔ امروز '+fa(pathLeft())+' فعالیت · سرریز '+fa(spill)+' مرور'+(spill?'، بدون حذف یا تغییر موعد':'')+'</small>';
 }
 function memorySource(a){return a.q?a.prior:a.card?u.cards[a.card.id]:u.recalls?.[a.id]}
 function ratingButtons(a){
  const old=memorySource(a);
- return `<div class="ratings"><small>چقدر به یاد داشتی؟ فاصلهٔ پیشنهادی FSRS</small><div class="ratingGrid">${['دوباره','سخت','خوب','آسان'].map((label,i)=>{
+ return `<div class="ratings"><small>چقدر به یاد داشتی؟ فاصلهٔ پیشنهادی الگوریتم مرور فاصله‌دار (FSRS ۶) با هدف یادآوری ۹۰٪</small><div class="ratingGrid">${['دوباره','سخت','خوب','آسان'].map((label,i)=>{
   const t=adaptiveReview(old,i+1);
   return ch(label+'<small>'+fa(t.fsrs.interval)+' روز</small>',(a.q?'rateQuestion':'gradeMemory')+'('+(i+1)+')',i===2?'btn':'ghost');
  }).join('')}</div></div>`;
@@ -220,4 +230,58 @@ function rateQuestion(grade){
  if(!a?.q||page!=='session'||!revealed||a.id!==pool[idx]?.id||a.day!==today())return;
  u.reviews[a.id]=adaptiveReview(a.prior,grade);
  save();nextStep();
+}
+
+// Known due dates stay immutable. Assign capacity in FIFO order.
+function datedQueue(){
+ let i=0,left=pathLeft();
+ const slots=Array.from({length:7},(_,j)=>weekSlots(3,j)),start=Date.parse(today());
+ return agenda().map(a=>{
+  if(!slots.some(Boolean))return {...a,scheduled:null};
+  const j=Math.round((Date.parse(a.date)-start)/86400000);
+  if(j>i){i=j;left=slots[i%7]}
+  while(!left)left=slots[++i%7];
+  left--;
+  return {...a,scheduled:new Date(start+i*86400000).toISOString().slice(0,10)};
+ });
+}
+function dayName(date){return new Date(date+'T12:00:00').toLocaleDateString('fa-IR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
+function spillDates(){
+ const groups=new Map(),now=today();
+ for(const {date,scheduled:d} of datedQueue())if(date<=now&&d!==now)groups.set(d,(groups.get(d)||0)+1);
+ return groups.size?'<details><summary>زمان جبران سرریز</summary>'+[...groups].map(([d,n])=>'<p>'+(d?dayName(d):'ظرفیت هفته صفر است، زمان مطالعه را تغییر بده')+' · '+fa(n)+' مرور</p>').join('')+'</details>':'';
+}
+function futureDays(){
+ const d=daysLeft(),queue=datedQueue(),reserved=new Set([...pathList(),...queue.map(a=>a.id)]),jobs=[],days=[];
+ for(const t of getPlan(1)){
+  const unit=t.lesson,id='read'+unit+'-0';
+  if(!u.readings?.[id]&&!reserved.has(id))jobs.push({id,unit,kind:'خواندن',why:'آشنایی با مبحث نخوانده'});
+  for(const q of Q)if(q.lessonId===unit&&!u.ans[q.id]&&!reserved.has(q.id))jobs.push({id:q.id,unit,kind:'تست',why:'سؤال تازه · ضریب '+fa(coef[t.s])+' · '+fa(t.count)+' سؤال در بانک'});
+ }
+ let j=0;
+ const slots=horizon(7,3,0);
+ for(let i=1;i<=(d==null?14:Math.min(d-1,36500));i++){
+  const date=new Date(calendarStart(i)).toLocaleDateString('sv-SE'),capacity=weekSlots(3,i),blocks=[];
+  function add(job){
+   const b=blocks.at(-1);
+   if(b&&b.unit===job.unit&&b.kind===job.kind&&b.why===job.why)b.ids.push(job.id);
+   else blocks.push({...job,ids:[job.id]});
+  }
+  const due=queue.filter(a=>a.scheduled===date);
+  for(const a of due)add({id:a.id,unit:pathItem(a.id)?.unit,kind:'مرور',why:a.date<date?'جبران سرریز از '+dayName(a.date):'موعد یادآوری'});
+  for(let n=due.length;n<capacity&&j<jobs.length;n++)add(jobs[j++]);
+  days.push({date,capacity,blocks});
+  if(i>=14&&(!slots||j===jobs.length&&!queue.some(q=>q.scheduled>date)))break;
+ }
+ return days;
+}
+function futurePanel(){
+ return '<section class="card pad stack futurePlan"><h2>تقویم روزهای آینده</h2><p>از فردا '+(daysLeft()==null?'تا دو هفته':'تا پیش از آزمون یا پایان کارهای معلوم')+'، با فرض اجرای برنامهٔ امروز و ۳ دقیقه برای هر فعالیت. زمان مرور بعد از هر پاسخ تغییر می‌کند.</p><div id="futureDays"></div></section>';
+}
+function showFuture(offset=0){
+ const host=$('#futureDays');if(!host)return;
+ const days=futureDays();
+ host.innerHTML=days.slice(offset,offset+7).map(d=>'<details><summary>'+dayName(d.date)+' · '+fa(d.blocks.reduce((s,b)=>s+b.ids.length*3,0))+' دقیقه</summary>'+
+ (d.blocks.map(b=>'<div class="planBlock"><b>'+b.kind+' · '+esc(lessonNames[b.unit]||pathItem(b.id).title)+'</b><p>'+fa(b.ids.length)+' فعالیت · '+fa(b.ids.length*3)+' دقیقه · '+b.why+'</p><small dir="ltr">'+b.ids.map(esc).join(' · ')+'</small></div>').join('')||(d.capacity?'کار تازه‌ای باقی نمانده است.':'روز استراحت'))+'</details>').join('')+
+ (offset?ch('هفتهٔ قبل','showFuture('+(offset-7)+')'):'')+(days.length>offset+7?ch('هفتهٔ بعد','showFuture('+(offset+7)+')'):'')+(days.length?'':'تا تاریخ آزمون روز دیگری برای مطالعه باقی نمانده است.');
 }

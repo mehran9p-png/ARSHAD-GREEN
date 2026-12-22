@@ -55,7 +55,7 @@ with sync_playwright() as pw:
  mockParts(e).every(g=>g.ids.every(id=>!Object.hasOwn(NOTES,id))&&g.ids.every((id,i)=>i===0||e.ids[g.i+i]===id)&&g.ids.length===Q.filter(q=>q.y===1405&&q.s===g.s).length))""")
  print('PASS 536 prompt references, 11 complete annual exams, 10 mixed papers with 8 contiguous dispute-free blocks')
  r("u.goal=4;save();render()")
- tap('.dayHero button');view('session')
+ tap('.landscape .btn');view('session')
  path=r('u.dayPath.items')
  assert len(set(path))==4 and path[0].startswith('rec')
  assert not p.locator('#memoryBack').is_visible()
@@ -72,7 +72,7 @@ with sync_playwright() as pw:
  route('unit/13');tap('.tryIt summary');tap('.tryIt input')
  assert r('Object.keys(u.recalls).length===2')
  tap('.tryIt input');assert r('Object.keys(u.recalls).length===1')
- tap('#guide6 details summary');tap('#guide6 .memoryTag input')
+ tap('#guide6 .selfCheck summary');tap('#guide6 .selfCheck .memoryTag input')
  assert r('Object.keys(u.recalls).length===2')
  r("""u.cards['5-0-0']={level:0,date:calendarStart(0)};
  window.ref=Object.keys(u.recalls).find(id=>id.startsWith('rec13-'));

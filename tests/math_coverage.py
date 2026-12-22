@@ -31,7 +31,10 @@ with sync_playwright() as pw:
   if(!layout||!x.clientWidth||x.closest('.multi thead'))continue;
   const rect=x.getBoundingClientRect();
   if(rect.left< -1||rect.right>341||x.scrollWidth>x.clientWidth+2)width.push([x.dataset.expr,rect.left,rect.right,x.clientWidth,x.scrollWidth]);
-  if([...x.children].some(m=>Number(m.style.zoom||1)<.72))small.push(x.dataset.expr)
+  if([...x.querySelectorAll('math')].some(m=>{
+    const z=Number(m.style.zoom||1);
+    return z<.78||[m,...m.querySelectorAll('*')].some(e=>parseFloat(getComputedStyle(e).fontSize)*z<12);
+  }))small.push(x.dataset.expr)
  }
  const counts=Object.fromEntries(['mfrac','msqrt','mroot','mtable','munder','munderover','msub','msup','msubsup'].map(n=>[n,area.querySelectorAll(n).length]));
  return {tag,count:all.length,raw,width,small,extra,counts,exercises:area.querySelectorAll('.tryIt').length,exerciseMath:area.querySelectorAll('.tryIt .tm').length,expressions:all.map(e=>e.dataset.expr)}
@@ -51,6 +54,14 @@ with sync_playwright() as pw:
    f('ΔOCF =').textContent==='ΔOCF=(ΔRev−ΔCost)(1−T)+ΔDep×T'}""")
   if i==9:assert r("""[...document.querySelectorAll('mtable')].some(m=>m.querySelectorAll('mtr').length===3&&m.querySelectorAll('mtd').length===9)""")
   if i==8:assert r("""!!document.querySelector('munder')&&!!document.querySelector('msqrt')&&[...document.querySelectorAll('msubsup')].some(e=>e.textContent==='∫ab')""")
+ # Exercise the entire reference library, not just the first 12 cards.
+ for width in (340,390,1366):
+  p.set_viewport_size(dict(width=width,height=850))
+  metrics=[r((root/'tests/measure.js').read_text(encoding='utf8'),i) for i in range(-1,49)]
+  assert len(metrics)==50 and metrics[0]['boxes']>=800 and sum(m['boxes'] for m in metrics[1:])>10000
+  assert all(not (m['internal'] or m['small'] or m['children'] or m['page']) for m in metrics),[m for m in metrics if m['internal'] or m['small'] or m['children'] or m['page']][:3]
+  print('PASS',width,'minimum',min(m['min'] for m in metrics),'internal overflow 0')
+ p.set_viewport_size(dict(width=340,height=850))
  # Measure solutions using the real solution component, at a conservative mobile card width.
  r("root.innerHTML='<article id=probe style=\"width:245px;max-width:100%\"></article>'")
  for n in range(0,1720,80):
@@ -62,7 +73,7 @@ with sync_playwright() as pw:
  if os.getenv('TARAZ_COVERAGE'):Path(os.environ['TARAZ_COVERAGE']).write_text(json.dumps(rows,ensure_ascii=False,indent=1))
  print('Counts', {key:sum(len(x[key]) if isinstance(x[key],list) else x[key] for x in rows) for key in ['count','raw','width','extra','small','exerciseMath']})
  assert not errors,errors
- assert not any(x['raw'] or x['width'] or x.get('pageWidth',0)>341 for x in rows)
+ assert not any(x['raw'] or x['width'] or x['small'] or x.get('pageWidth',0)>341 for x in rows)
  print('PASS all 49 units, 332 exercises, 1720 solutions, summaries, mobile geometry, required MathML structures')
  b.close()
 server.shutdown()

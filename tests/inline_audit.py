@@ -34,7 +34,9 @@ with sync_playwright() as pw:
    for(let e of all('summary,td,th,p,.tm,h3,h4,figcaption'))if(e.clientWidth&&e.scrollWidth>e.clientWidth+3&&!e.closest('thead'))over.push([e.tagName,e.textContent.slice(0,38),e.clientWidth,e.scrollWidth])
    let m=all('.tm'),inline=m.filter(e=>!e.closest('.relation>div[dir=ltr],.figureMath'))
    for(const e of m)if(e.getClientRects().length&&!e.closest('thead')&&
-     (e.clientWidth<2||Array.from(e.children).some(v=>Number(v.style.zoom||1)<.7)))over.push(['shrunken',e.dataset.expr]);
+     (e.clientWidth<2||Array.from(e.children).some(v=>Number(v.style.zoom||1)<.78)||
+      [...e.querySelectorAll('.mathPan')].some(x=>x.scrollWidth>x.clientWidth+1)||
+      [...e.querySelectorAll('math')].some(m=>[m,...m.querySelectorAll('*')].some(x=>parseFloat(getComputedStyle(x).fontSize)*Number(m.style.zoom||1)<12))))over.push(['shrunken',e.dataset.expr]);
    const blocks=all('h3,h4,p,li,td,th,summary,figcaption,.studyTable>.row>strong,.relation>div[dir=ltr],.figureMath>div').map(e=>{
      let copy=e.cloneNode(true);copy.querySelectorAll('button,.mobileLabel').forEach(v=>v.remove());
      return [e.tagName,copy.innerHTML.replace(/ style="zoom: [^"]*"/g,'').replace(/ fitted/g,''),...Array.from(e.querySelectorAll('.tm'),v=>getComputedStyle(v).display)]

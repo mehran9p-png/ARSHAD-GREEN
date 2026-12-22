@@ -2,13 +2,14 @@
 const courseHue=['#996123','#157965','#2855aa','#a14c70','#9b580c','#066961','#4557a4','#217280'];
 function todayPanel(plan,ids){
  const first=pathItem(ids[0]||''),done=pathDone(),cap=dailyLimit(),next=first?.title;
- const date=new Date().toLocaleDateString('fa-IR',{weekday:'long',month:'long',day:'numeric'});
  const title=u.exam?'آزمون در جریان است':next||(!dailyLimit()?'امروز روز استراحت است':!pathLeft()?'هدف امروز کامل شد':'مرورهای امروز تمام شد');
  const cta=u.exam?btn('ادامهٔ آزمون',"go('test')"):next?btn((pathActive()?'ادامهٔ مسیر':'شروع مطالعه')+ic('arrow',18),'startPath()'):btn('مرور آزاد',"go('review')");
- return `<section class="dayHero summit">${vista()}<div class="summitCopy"><div class="stampLine">${date}<span>${ic('target',16)} ${fa(streakDays())} روز پیاپی</span></div>
- <div class="introLine">${first&&!u.exam?(pathDue(first.id)?'مرور امروز':'گام بعدی')+' · '+first.type:'برنامهٔ امروز'}</div><h1>${esc(title)}</h1>
- <div class="trackLine">${bar(Math.min(done,cap),cap)}<strong>${fa(done)} از ${fa(cap)} فعالیت · حدود ${fa(pathLeft()*3)} دقیقه مانده</strong></div>
- <div class="flex wraps">${cta}${link('تنظیم برنامه',"go('planner')")}</div></div></section>`;
+ return `<section class="landscape">
+ <div class="landCopy"><div class="nextLabel">${ic('book',18)}${first&&!u.exam?(pathDue(first.id)?'مرور امروز':'گام بعدی')+' · '+first.type:'برنامهٔ امروز'}</div>
+ <h2>${esc(title)}</h2>
+ <div class="dayCount">${fa(done)} از ${fa(cap)} فعالیت <i></i> حدود ${fa(pathLeft()*3)} دقیقه مانده</div>
+ <div class="flex wraps">${cta}${ch(ic('formulas',18)+' فرمول‌ها',"go('formulas')",'sheetLink')}</div></div>
+ </section>`;
 }
 
 function jumpTo(id){

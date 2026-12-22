@@ -1,4 +1,5 @@
 'use strict';
+// Refresh the verified asset list for the formula reader release.
 // Keep the current release across restarts. Only an explicit user message
 // moves the pointer to a fully verified new set of assets.
 const scope=self.registration.scope;
@@ -36,6 +37,15 @@ async function prepare(){
    if(!url.startsWith(scope))throw Error('outside scope');
    let r;
    if(source&&before.hashes?.[path]===hash)r=await source.match(url);
+   if(!r&&!before.active&&path==='bank.js'){
+    try{
+     const seed=await caches.match(url,{cacheName:prefix+'bootstrap'});
+     if(seed){
+      const hashBytes=await crypto.subtle.digest('SHA-256',await seed.clone().arrayBuffer());
+      if(Array.from(new Uint8Array(hashBytes),x=>x.toString(16).padStart(2,'0')).join('')===hash)r=seed;
+     }
+    }finally{await caches.delete(prefix+'bootstrap')}
+   }
    if(!r){
     // Reuse the first page load only if the bytes match this release.
     for(let attempt=0;attempt<3;attempt++){

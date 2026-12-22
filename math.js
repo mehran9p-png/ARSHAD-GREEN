@@ -7,7 +7,7 @@ globalThis.TarazMath=(()=>{
  const sub='₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ₐₑₒₓₔₕₖₗₘₙₚₛₜᵢⱼᵣᵤᵥᵦᵧᵨᵩᵪ';
  const sup='⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ᵃᵇᶜᵈᵉᶠᵍʰⁱʲᵏˡᵐⁿᵒᵖʳˢᵗᵘᵛʷˣʸᶻᵀᴸᵁ';
  const ascii=x=>x.replaceAll('ᵧ','y').normalize('NFKC').replaceAll('−','-');
- const top=/^(?:=|≈|≠|≤|≥|→|⇒|⇔|<|>|≡|∝|,|;|:|←|∈|∉)$/;
+ const top=/^(?:،|=|≈|≠|≤|≥|→|⇒|⇔|<|>|≡|∝|,|;|:|←|∈|∉)$/;
  const plus=/^[+−±∓]$/;
  const attr=(name,body)=>'<'+name+'>'+body+'</'+name+'>';
  const mo=v=>'<mo>'+esc(v)+'</mo>';
@@ -15,10 +15,13 @@ globalThis.TarazMath=(()=>{
    /^[A-Za-zΑ-ω∂ℝℕℤ∞ŷȳ]/u.test(x)?'<mi mathvariant="normal">'+esc(x)+'</mi>':
    /^[آ-ی]/.test(x)?'<mtext dir="rtl">'+esc(x)+'</mtext>':mo(x);
  const frac=(n,d)=>'<mfrac>'+row(n)+row(d)+'</mfrac>';
- const tokenRE=new RegExp('['+sub+']+|['+sup+']+|[0-9۰-۹]+(?:[.٫][0-9۰-۹]+)?|[a-zA-Z]+[\\u0300-\\u036f]*|[آ-ی‌]+|[^\\s]','gu');
- const parts=x=>x.replaceAll('\\','∖').replaceAll('sqrt(','√(').replaceAll('∣','|').replaceAll('-','−').replaceAll("'",'′').replaceAll('÷','/').replaceAll('Σ','∑').replaceAll('Π','∏').replace(/\b(R)([fm])\b/g,'$1_$2').match(tokenRE)||[];
+ const tokenRE=new RegExp('['+sub+']+|['+sup+']+|[0-9۰-۹]{1,3}(?:,[0-9۰-۹]{3})+(?![0-9۰-۹])(?:[.٫][0-9۰-۹]+)?|[0-9۰-۹]+(?:[.٫][0-9۰-۹]+)?|[a-zA-Z]+[\\u0300-\\u036f]*|[ء-غف-يپچژگکۀی‌ًَُِٔ]+(?: +[ء-غف-يپچژگکۀی‌ًَُِٔ]+)*|[^\\s]','gu');
+ // Preserve an explicit break between adjacent factors such as N P and w_A w_B.
+ const parts=x=>x.replace(/([a-zA-ZΑ-ω₀-₉ᵢᵣ²³)])\s+(?!d[xytuqzkPQ]\b)(?=[a-zA-ZΑ-ω])/gu,'$1␣').replaceAll('\\','∖').replaceAll('sqrt(','√(').replaceAll('∣','|').replaceAll('-','−').replaceAll("'",'′').replaceAll('÷','/').replaceAll('Σ','∑').replaceAll('Π','∏').replace(/\b(R)([fm])\b/g,'$1_$2').match(tokenRE)||[];
  const open={'(':')','[':']','{':'}','⌊':'⌋','⌈':'⌉'};
  function compile(s){
+  // Continuation rows inside a single numerator or bracketed sum.
+  const stacked=rows=>'<mtable columnalign="left" rowspacing="0.22em">'+rows.map(r=>'<mtr><mtd>'+row(r)+'</mtd></mtr>').join('')+'</mtable>';
   // Source-specific notation. Both directions are evaluated separately.
   const ts=parts(s.replace(/^([mb]\s*=\s*)lim(?=\s*f\(x\)\/x|\s*\[f\(x\)\s*[−-]\s*mx\])/g,'$1lim_{x→∞} ')
 
@@ -47,11 +50,22 @@ globalThis.TarazMath=(()=>{
    const items=[];
    while(i<ts.length&&(!end||ts[i]!==end)){
     let x=ts[i++],v,inner,kind='term';
+    if(x==='␣'){items.push({x:' ',v:'<mspace width="0.18em"/>'});continue}
     if(Object.hasOwn(open,x)||x==='|'&&isAbs(end)){
      const close=open[x]||'|';
      const a=group(close,depth+1),closed=ts[i]===close;
      if(closed)i++;
      inner=join(a);
+     if(a.length>=5&&((s.startsWith('π₁ = [30')&&x==='[')||(s.startsWith('(1 + 1/2 + 1/3 −')&&depth===0)||
+        (s.startsWith('SSB = 5[')&&x==='[')||(s.startsWith('MPS = [(')&&x==='(')||
+        (s.startsWith('NI − (')&&depth===0))){
+      const lines=[''];
+      for(const t of a){
+       if(t.kind==='add'&&lines.at(-1)&&(!s.startsWith('(1 + 1/2')||t.x==='−'))lines.push('');
+       lines[lines.length-1]+=t.v;
+      }
+      if(lines.length>1)inner=stacked(lines);
+     }
      const rows=a.filter(t=>t.x==='[');
      if(closed&&x==='['&&rows.length&&a.every(t=>t.x==='['||t.x===',')){
       inner=attr('mtable',rows.map(t=>attr('mtr',t.cells.map(c=>attr('mtd',row(c))).join(''))).join(''));
@@ -123,6 +137,8 @@ globalThis.TarazMath=(()=>{
     if(items[n].kind!=='div')continue;
     let l=n,r=n+1;
     while(l&&!stop(items[l-1]))l--;
+    // Ratios of sums have a complete summation on each side of the bar.
+    if(items[l-1]?.x==='∑'&&items[r]?.x==='∑')l--;
     if(items[r]?.kind==='add')r++;
     if(items[r]?.kind==='big')r++;
     while(!stop(items[r])){
@@ -130,7 +146,16 @@ globalThis.TarazMath=(()=>{
      r++;
     }
     if(l===n||r===n+1){items[n].v=mo('÷');continue}
-    const numerator=join(items.slice(l,n)),denominator=join(items.slice(n+1,r));
+    let numerator=join(items.slice(l,n));
+    const denominator=join(items.slice(n+1,r));
+    if(/^(NAV|BV_common) = /.test(s)&&items[l].inner){
+     const split=items[l].inner.split(mo('−'));
+     if(split.length===2){
+      const parts=split[1].split('<mspace width="0.18em"/>');
+      const rest=parts.length<3?[mo('−')+split[1]]:[mo('−')+parts.slice(0,2).join('<mspace width="0.18em"/>'),parts.slice(2).join('<mspace width="0.18em"/>')];
+      numerator=stacked([split[0],...rest]);
+     }
+    }
     items.splice(l,r-l,{x:'frac',v:frac(numerator,denominator)});n=l;
    }
    return items;
@@ -139,18 +164,39 @@ globalThis.TarazMath=(()=>{
   const a=group('',0),chunks=[''];
   for(let k=0;k<a.length;k++){
    const t=a[k],p=a[k-1];
+   if(t.x==='['&&p?.x==='['&&s.startsWith('Cov(A, B) ='))chunks.push('');
    if(k&&k<a.length-1&&(t.kind==='cmp'||t.kind==='add'&&!['cmp','add','mul','big'].includes(p?.kind)||t.kind==='mul'&&s.length>35)){
     if(s.startsWith('Chebyshev:')&&t.kind==='add') {chunks[chunks.length-1]+=t.v;continue}
-    if(t.x===','||t.x===':'){chunks[chunks.length-1]+=t.v;chunks.push('');continue}
+    if(t.x===','||t.x==='،'||t.x===':'){chunks[chunks.length-1]+=t.v;chunks.push('');continue}
     chunks.push('');
    }
    chunks[chunks.length-1]+=t.v;
   }
   return chunks.filter(Boolean).map(c=>'<math dir="ltr" xmlns="http://www.w3.org/1998/Math/MathML">'+row(c)+'</math>').join('');
  }
- const formula=s=>'<span class="tm" dir="ltr" data-expr="'+esc(s)+'">'+compile(s)+'</span>';
+ function formula(s){
+  const v=String(s).trim();
+  if(!v)return '';
+  if(/^[\/÷]|[\/÷−-]$/.test(v))return '<bdi dir="ltr">'+esc(s)+'</bdi>';
+  const cond=v.match(/^(.+?)\s{2,}(\(ρ = −1\))$/);
+  if(cond)return formula(cond[1])+' '+formula(cond[2]);
+  const depth=[...v].reduce((n,c)=>n+(c==='('?1:c===')'?-1:0),0);
+  if(/^[=×]|[=+]$/.test(v)||depth){
+   if(/^\([^()]+,\s*[^()]+\]$/.test(v))return '<bdi dir="ltr">'+esc(v)+'</bdi>';
+   const m=v.match(/^([=×]\s*|\)\s*)|(\s*[=+×(])$/);
+   if(m){
+    const rest=v.slice(m[1]?m[0].length:0,m[1]?undefined:-m[0].length);
+    return m[1]?esc(m[0])+(rest?formula(rest):''):(rest?formula(rest):'')+esc(m[0]);
+   }
+   if(depth<0&&v.endsWith(')'))return formula(v.slice(0,-1))+')';
+   if(depth>0&&v.startsWith('('))return '('+formula(v.slice(1));
+   return '<bdi dir="ltr">'+esc(v)+'</bdi>';
+  }
+  return '<span class="tm" dir="ltr" data-expr="'+esc(s)+'">'+compile(s)+'</span>';}
  const scientific=/[=×÷^_√∛∜∫≥≤Σ∑∏≠±≈∞⇒⇔→∂∇∈∪∩²³¹⁰₀-ₜ⁴-⁹ᵃ-ᵿα-ωΔΩΛ]|[0-9۰-۹A-Za-z)]\s*[+−]\s*[\dA-Za-z(۰-۹]|\[\[|\b(?:lim|ln|log|exp|sin|cos|tan|det|Var|Cov|sqrt)\b|[A-Za-z]\([^)]+\)|\d!|\d%/u;
  function isMath(s){
+  if(s.startsWith('/')||s.endsWith('/'))return false;
+  if(/^(?:\(CA\s*[-−]\s*Inv\)\s*\/\s*CL|Cov\(Ri,Rm\)\/Var\(Rm\))$/.test(s))return true;
   if(/[ᵀⁿ∏Π]|[A-Za-z]\*(?=[ ,)=]|$)/.test(s))return true;
   if(/\b(?:rank|det|adj|Bin|Pois|Geo|Mult|HG|C)\s*\(|[A-Za-z)](?:′|″)+|[ˣʰʳʸ]/u.test(s))return true;
   if(/V[123]\b/.test(s)&&/could|have|would/.test(s))return false;
@@ -163,7 +209,7 @@ globalThis.TarazMath=(()=>{
   if(/^(?:1[34]\d\d-\d{1,3}|۱[۳۴][۰-۹]{2}-[۰-۹]{1,3})(?:\s*[/،,]\s*(?:1[34]\d\d-\d{1,3}|۱[۳۴][۰-۹]{2}-[۰-۹]{1,3}))*$/.test(s))return false;
   if(!/[\d۰-۹=×÷^_√∫α-ωΔΣ≥≤±]/.test(s)&&/[a-z]{2}/.test(s)&&!/(?:ln|lim|log|sin|cos|tan|det|dx|dy|dt|dQ|dP)\b/.test(s))return false;
   if(/_{2,}/.test(s))return false;
-  if(scientific.test(s)||/\d\s+-\s+\d/.test(s))return true;
+  if(/^[a-zA-Z0-9]+\s*-\s*(?:[0-9]+|[a-zA-Z])$/.test(s)||scientific.test(s)||/\d\s+-\s+\d/.test(s))return true;
   if(s.includes('/')&&!/^[a-zA-Z]{3,}\s*\/\s*[a-zA-Z]{3,}$/.test(s))return /[\d۰-۹A-Z()]|\b[a-z]\s*\/\s*[a-z]\b/.test(s)&&!/[a-z]{4,}\s*\/\s*[a-z]{4,}/.test(s);
   return /^(?:[a-zA-Z]|\d+)(?:\*|′|')$|^\[.+,.+\]$/.test(s);
  }
@@ -173,6 +219,12 @@ globalThis.TarazMath=(()=>{
  function prose(s,forced=false){
   if(/\bp\s*[-−]\s*value\b/i.test(s))return s.split(/(\bp\s*[-−]\s*value\b)/i).map((v,i)=>i%2?'<bdi dir="ltr" class="statLabel">p‑value</bdi>':prose(v,forced)).join('');
   if(!s)return '';
+  const dates=/([0-9۰-۹]{4}\/[0-9۰-۹]{1,2}\/[0-9۰-۹]{1,2})/;
+  if(dates.test(s))return s.split(dates).map((v,i)=>i%2?'<bdi dir="ltr">'+esc(v)+'</bdi>':prose(v,forced)).join('');
+  if(/^(?:\(CA\s*[-−]\s*Inv\)\s*\/\s*CL|Cov\(Ri,Rm\)\/Var\(Rm\))$/.test(s.trim()))return formula(s.trim());
+  // The two alternatives for degrees of freedom are notes, outside the fraction.
+  if(forced&&s.includes('χ² = Σ(O−E)²/E  (df = k−1−m  یا  (r−1)(c−1))'))
+   return prose(s.replace('χ² = Σ(O−E)²/E  (df = k−1−m  یا  (r−1)(c−1))','χ² = Σ(O−E)²/E • df = k−1−m یا (r−1)(c−1)'),true);
   // In RTL prose, treat a booklet year and question number as a single LTR label.
   if(!forced&&/[ء-غف-يپچژگکۀی]/.test(s)&&/(?:1[34]\d{2}|۱[۳۴][۰-۹]{2})-\d{1,3}(?!\d)|۱[۳۴][۰-۹]{2}-[۰-۹]{1,3}(?![۰-۹])/.test(s))
    return s.split(/((?:1[34]\d{2}|۱[۳۴][۰-۹]{2})-[0-9۰-۹]{1,3}(?![0-9۰-۹]))/).map((v,i)=>i%2?marked(v):prose(v)).join('');
@@ -200,6 +252,15 @@ globalThis.TarazMath=(()=>{
   }).join('');
  }
  function marked(s){
+  if(s.startsWith('مثلاً ۱۰٪ از ۲۲۰ پس از کسر خودش = ')){
+   const i=s.indexOf('=');
+   return esc(s.slice(0,i))+'= '+formula(s.slice(i+1).trim());
+  }
+  // Separate prose at script boundaries before the arithmetic grammar sees a slash.
+  if(/^(?:اگر با جایگذاری|مثلاً در پواسون|۸۰٪ اثربخشی چون|اگر نشت نقد|دقیقاً برابر P|و کنترل از نسبت|روش جایگزین با عامل)/.test(s))
+   return prose(s.replace(/!$/,''))+(s.endsWith('!')?'!':'');
+  if(/^(?:NI|NNP|GNP|MV|PI) [−-] [(]?[آ-ی]/.test(s))return formula(s);
+  if(/[ء-غف-يپچژگکۀی]/.test(s)&&/[=×]/.test(s)&&!/[؛؟_]/.test(s)&&s.length<130&&!s.includes('روشنی/'))return formula(s);
   if(/^(?:\d{4}-\d{1,3}|[۰-۹]{4}-[۰-۹]{1,3})$/.test(s))return '<bdi dir="ltr" class="examRef">'+esc(s)+'</bdi>';
   if(/^p\s*[-−]\s*value$/i.test(s))return prose(s);
   if(/^[a-zA-Z]$|^V[₁₂₃]$|^[۰-۹0-9]+(?:[.٫][۰-۹0-9]+)?$/.test(s))return formula(s);
@@ -217,6 +278,7 @@ globalThis.TarazMath=(()=>{
  function inline(s,solution=false){
   s=String(s).replaceAll('बराबर','برابر')
    .replace(/([A-Za-z])'(?=[A-Za-z])/g,'$1’').replace(/([A-Za-z)\]])'+/g,m=>m[0]+'′'.repeat(m.length-1)).replaceAll("'","’");
+  if(solution)s=s.replace(/([a-zA-Z])(?=ها(?:ی|[،. ]|$))/g,'$1 ');
   if(!solution&&/[آ-ی]/.test(s)){
    // Match letters, never the decimal separator or percent sign inside Arabic runs.
    s=s.replace(/([ء-غف-يپچژگکۀی])(?=[a-zA-Z0-9۰-۹])|([a-zA-Z0-9۰-۹])(?=[ء-غف-يپچژگکۀی])/gu,'$1$2 ')
@@ -254,17 +316,28 @@ globalThis.TarazMath=(()=>{
 if(typeof ResizeObserver!=='undefined'){
  const resizing=new Map();
  const fit=box=>{
-  if(!box.isConnected||!box.clientWidth)return;
+  if(!box.isConnected||!box.clientWidth||box.closest('.lens'))return;
   const max=box.getBoundingClientRect().width;
-  for(const m of box.children){
-   const normal=m.getBoundingClientRect().width/(parseFloat(m.style.zoom)||1);
+  for(const m of box.querySelectorAll("math")){
+   const normal=Math.max(m.scrollWidth,m.getBoundingClientRect().width/(parseFloat(m.style.zoom)||1));
    if(normal<=max+.5&&!m.style.zoom)continue;
-   const z=normal<=max+.5?1:Math.max(.05,(max-1)/Math.max(1,normal));
+   const z=normal<=max+.5?1:Math.max(.78,(max-1)/Math.max(1,normal));
    if(Math.abs(z-(parseFloat(m.style.zoom)||1))>.004)resizing.set(m,z.toFixed(4));
   }
  };
  const nodes=new Set();
- const flush=()=>{for(const [m,z] of resizing){m.parentElement?.classList.add("fitted");m.style.zoom=z}resizing.clear()};
+ const flush=()=>{for(const [m,z] of resizing){
+  const parent=m.parentElement;
+  if(!parent)continue;
+  m.closest('.tm').classList.add('fitted');
+  m.style.zoom=z;
+  // Keep a long, indivisible fraction readable. Scroll only that term.
+  if(Number(z)<=.78 && !parent.classList.contains('mathPan')){
+   const pan=document.createElement('span');
+   pan.className='mathPan';pan.tabIndex=0;
+   m.before(pan);pan.append(m);
+  }else if(Number(z)>.78&&parent.classList.contains('mathPan'))parent.replaceWith(m);
+ }resizing.clear()};
  const watch=new ResizeObserver(entries=>{for(const {target} of entries)fit(target);flush()});
  const add=el=>{if(!nodes.has(el)){nodes.add(el);watch.observe(el)}};
  const scan=el=>{if(el.nodeType===1){if(el.matches('.tm'))add(el);else el.querySelectorAll('.tm').forEach(add)}};

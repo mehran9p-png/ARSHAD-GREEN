@@ -7,7 +7,7 @@ files={}
 for p in sorted(root.rglob('*')):
  if not p.is_file():continue
  name=p.relative_to(root).as_posix()
- if name.split('/')[0] in ['scripts','tests','data'] or name in ('1402-10.webp','offline-list.json','sw.js','CHANGELOG.md'):continue
+ if name.split('/')[0] in ['scripts','tests','data','delivery'] or name in ('1402-10.webp','offline-list.json','sw.js','CHANGELOG.md'):continue
  if name.startswith('.') or '__pycache__' in name:continue
  files[name]=sha256(p.read_bytes()).hexdigest()
 version=sha256(json.dumps(files,sort_keys=True).encode()).hexdigest()[:12]

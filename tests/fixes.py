@@ -44,7 +44,7 @@ with sync_playwright() as pw:
  run("id=>move(pool.findIndex(q=>q.id===id))",first)
  assert not p.locator('.dispute,.solution').count()
  run("pick(1)")
- assert notes[first] in p.inner_text('.solution .dispute')
+ assert notes[first]==p.get_attribute('.solution .dispute','data-original') and run("id=>$('.dispute>div').innerHTML.endsWith(TarazMath.inline(NOTES[id],true))",first)
  p.select_option('#type','disputed')
  assert run("pool.map(q=>q.id)")==[first]
  unattempted=list(notes)[1]
@@ -61,7 +61,7 @@ with sync_playwright() as pw:
   assert not p.locator('.dispute,.solution').count()
   assert notes[qid] not in p.inner_text('main')
   run("pick(1)")
-  assert notes[qid] in p.inner_text('.solution .dispute')
+  assert notes[qid]==p.get_attribute('.solution .dispute','data-original') and run("id=>$('.dispute>div').innerHTML.endsWith(TarazMath.inline(NOTES[id],true))",qid)
   assert run("!$('.certainty button')&&document.documentElement.scrollWidth<=innerWidth+1"),qid
   if not i and snap:p.locator('.dispute').screenshot(path=str(Path(snap)/'dispute.png'))
  run('move(0)')
@@ -86,11 +86,14 @@ with sync_playwright() as pw:
  assert run("u.exam.ans[pool[0].id]===2&&u.notes[pool[0].id]==='یادداشت تب اول'")
  other.close()
  print('PASS two real tabs, answer and note then theme, active exam and response preserved with storage listener detached on stale tab')
+
+ # Answer the other questions before checking their feedback.
+ run("()=>{for(let i=1;i<u.exam.ids.length;i++){move(i);pick(1)}}")
  run("finish()");p.wait_for_function("page==='result'")
  run("go('answers',u.history[0].id)");p.wait_for_function("page==='answers'")
  for i in range(len(notes)):
   qid=run("i=>{move(i);return pool[idx].id}",i)
-  assert notes[qid] in p.inner_text('.solution .dispute')
+  assert notes[qid]==p.get_attribute('.solution .dispute','data-original') and run("id=>$('.dispute>div').innerHTML.endsWith(TarazMath.inline(NOTES[id],true))",qid)
  print('PASS exact dispute filter, 116/116 hidden before reveal, matching text in 116/116 solutions and 116/116 graded exam reviews')
  p.goto(url+'#stats');p.wait_for_selector('.removeExam')
  backup=run("JSON.parse(localStorage.getItem(key))")

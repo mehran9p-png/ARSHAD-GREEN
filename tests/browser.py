@@ -197,7 +197,7 @@ with sync_playwright() as pw:
      expected=['این مبحث چه می‌گوید','مفاهیم اصلی','فرمول‌ها و روابط','مثال حل‌شده','دام‌های کنکوری','جملات کلیدی','خودت را بسنج','برای مطالعهٔ بیشتر']
      assert p.locator('.financeGuide h2').evaluate_all('els=>els.map(e=>e.lastChild.textContent)')==expected
      assert p.locator('#guide3 h3').count()>=2 and p.locator('#guide2 .relation').count()>0
-     assert p.locator('#guide7 li').count()==(4 if subject==6 else 3)
+     assert p.locator('#guide7 > ul > li').count()==(4 if subject==6 else 3)
      assert p.locator('#guide4 .snare').count()>=2
      assert p.locator('#guide6 button').count()==1
      quiz=p.locator('#guide6 .recall')

@@ -27,9 +27,9 @@ for(const t of tips.values())check.ok(t.back&&t.front&&!t.front.includes(t.back)
 u.recalls={[tip]:{stage:0,due:today()}};
 eq(designPath()[0],tip);
 eq(memoryDelay(pathItem(tip),true),4);
-for(const [i,n] of [4,16,40,79].entries()){
+for(const [i,n] of [4,18,43,86].entries()){
  u.recalls[tip].stage=i;eq(memoryDelay(pathItem(tip),true),n);
- eq(memoryDelay(pathItem(tip),false),1);
+ eq(memoryDelay(pathItem(tip),false),[1,1,2,2][i]);
 }
 console.log('PASS budget 98 slots, deficit 52 [32,82], target pressure and review priority, 49 units, '+tips.size+' key points');
 u.weeklyGoal=82;

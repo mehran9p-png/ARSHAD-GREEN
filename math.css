@@ -1,7 +1,7 @@
 @font-face{font-family:TarazMath;src:url(math.ttf) format("truetype");font-display:swap}
 .tm{
  display:inline-flex;direction:ltr;unicode-bidi:isolate;vertical-align:middle;
- align-items:center;justify-content:flex-start;flex-wrap:wrap;
+ align-items:baseline;justify-content:flex-start;flex-wrap:wrap;
  max-inline-size:100%;min-inline-size:0;box-sizing:border-box;
  column-gap:.15em;row-gap:.35em;padding-block:.17em;line-height:1.25;
  color:inherit;font-size:1.025em;letter-spacing:normal;white-space:normal;

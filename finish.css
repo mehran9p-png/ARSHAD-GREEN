@@ -1,0 +1,52 @@
+.routeTitle{position:absolute;clip-path:inset(50%);overflow:hidden;height:1px;width:1px}
+#root .unitBody .orientation,#root .takeaways,.extended{background:var(--bg);border-radius:16px;padding:16px 20px;margin:18px 0;text-align:right}
+.unitBody .orientation ol,.unitBody .takeaways ol{margin:8px 0;padding-right:24px}
+#root .unitBody .passage{font:1.04rem/1.95 Georgia,serif;text-align:left;direction:ltr;background:var(--bg);padding:16px;border-radius:12px}
+#root .unitBody .orientation h3,#root .unitBody .takeaways h3{margin:0 0 10px;color:var(--accent)}
+.unitWords,.meaning,.firstWords{padding:10px 14px;border:1px solid var(--line);border-radius:12px;margin-block:12px;font:.88rem/1.95 vaz;color:var(--ink);background:var(--card);text-align:start;overflow-wrap:anywhere}
+#root .firstWords{position:static;max-height:none;box-shadow:none;border-inline-start:3px solid var(--accent);display:block;overflow:visible}
+#root .meaning{margin:0 12px 12px;padding-block:4px}
+.wordDef{display:flex;flex-wrap:wrap;gap:3px 9px;align-items:baseline}
+.wordDef+.wordDef{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}
+.wordDef bdi:first-child,.wordDef strong{color:var(--accent)}
+.wordDef bdi:last-child{color:var(--muted);font: .89rem/1.6 Arial,sans-serif}
+.wordDef bdi{min-width:0;max-width:100%;overflow-wrap:anywhere}
+#root .unitBody h3,#root .unitBody h4{white-space:normal;overflow-wrap:anywhere}
+#root .unitBody h3 br,#root .unitBody h4 br{display:none}
+#root .unitBody .mobileLabel,#root .unitBody .tryIt summary small,#root .unitBody figcaption,#root .unitBody .studyTable small{color:var(--ink)}
+.futurePlan{margin-block:18px}.futurePlan details{border-top:1px solid var(--line);padding-block:8px}
+.planBlock{background:var(--bg);border-radius:12px;padding:14px;margin:8px 0;overflow-wrap:anywhere}
+.planBlock small{display:block;unicode-bidi:isolate}
+#moreEquations{margin-block:16px}
+button,summary,.memoryTag,.restore{min-height:40px;min-width:40px}
+#root button:not(.num):not(.expandFig):not(.paper),#root summary{min-height:40px}
+#root .memoryTag{display:flex;align-items:center;gap:8px}
+.memoryTag input{min-width:24px;min-height:24px}
+#root .heading>*{min-width:0}
+#root .unitBody .studyTable .tag,#root .unitBody .mobileLabel{color:var(--ink)}
+@media(max-width:460px){.wordDef{font-size:.86rem}#root .orientation,#root .takeaways,.extended{padding:12px}#root .firstWords{padding:10px}}
+@media(max-width:320px){.landCopy{width:100%;padding:15px 9px 95px}.landCopy button{max-width:100%;padding-inline:5px}.dashGrid,.sideTrack,.dashGrid .mainTrack,.dashGrid .weekBox{min-width:0;grid-template-columns:minmax(0,1fr)}.deskTitle{flex-wrap:wrap}.formulaDoor,.dashGrid .routePanel,.dashGrid .weekBox{padding:10px}.formulaDoor span,.formulaDoor>svg{display:none}.top nav button{white-space:normal;font-size:9px;padding-inline:0;min-width:0}.top nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}.deskTitle .ghost{margin:0}.landscape{background-size:100% auto}.landCopy h2{font-size:1rem}.dayCount{font-size:.75rem}.futurePlan{overflow-wrap:anywhere}}
+
+#root .eqHead{background:var(--soft);color:var(--ink)}
+html:not(.dark){--accent:#00614f}
+html:not(.dark) .nextLabel,html:not(.dark) .dayCount{color:#123d34}
+html:not(.dark) .landCopy .btn{background:#00604d}
+#root .firstWords bdi,#root .firstWords strong,#root .wordDef bdi,#root .wordDef strong{color:var(--ink)}
+
+/* Preserve a readable lower bound even at the 0.78 inline fit limit. */
+.tm math{font-size:max(1em,12.5px)}
+.tm math[style*="zoom"]{font-size:max(1em,15.6px)}
+.tm math :is(msub,msup,msubsup,munder,mover,munderover,mroot)>:not(:first-child){font-size:max(.72em,12.3px)}
+.tm math[style*="zoom"] :is(msub,msup,msubsup,munder,mover,munderover,mroot)>:not(:first-child){font-size:max(.72em,15.6px)}
+.tm math :is(msub,msup,msubsup,munder,mover,munderover) mfrac>mrow{font-size:1em}
+.tm math mtext[dir=rtl]{unicode-bidi:isolate;white-space:pre}
+.tm math mtable[columnalign=left] mtd{text-align:left;padding:.05em .12em}
+.studyTable.richMath :is(table,tbody,tr,td){display:block;width:100%}
+.studyTable.richMath thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.studyTable.richMath td{padding:9px 12px}
+.studyTable.richMath td:first-child{background:var(--soft);font-weight:bold}
+.studyTable.richMath tr+tr{border-top:2px solid var(--line)}
+#root .studyTable.richMath .mobileLabel{display:block;font:13px vaz;text-align:right;direction:rtl}
+
+body button,#root button{min-height:40px;min-width:40px}
+@media(max-width:760px){body[data-page=test] .test section.stack>.row:last-child{position:static;box-shadow:none;padding-inline:0}}

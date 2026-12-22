@@ -1,8 +1,10 @@
 // Study text is plain data. Escape it before adding emphasis and directional isolates.
 function studyInline(s){
+ s=cleanText(s);
  return TarazMath.inline(s)
 }
 function studyParagraph(s){
+ s=cleanText(s);
  const blocks=['']
  for(const sentence of s.split(/(?<=[.؟!])\s+(?=[آ-ی])/u)){
   if(blocks.at(-1).length>135)blocks.push('')
@@ -74,8 +76,8 @@ function streakDays(){
 function getPlan(days){
  const groups=masteryGroups();
  const weights=config.subjects.map((s,i)=>({...s,weight:s.weight*(u.focus?.includes(i)?1.5:1)}));
- if(typeof horizon==='function'&&u.weekMinutes){
-  const slots=horizon(days,3,days===daysLeft()?pathDone():0);
+ const slots=typeof horizon==='function'?horizon(days,3,days===daysLeft()?pathDone():0):null;
+ if(slots!==null&&(u.weekMinutes||slots===0)){
   const plan=TarazStudy.studyPlan(groups,weights,1,Math.max(1,slots));
   if(!slots)plan.forEach(t=>t.suggested=0);
   return plan;
@@ -89,10 +91,16 @@ function dashboard(){
  const plan=getPlan(1),ids=pathList(plan),w=workload(),due=dueIDs();
  const weak=plan.filter(t=>t.accuracy!=null&&t.accuracy<1).sort((a,b)=>a.accuracy-b.accuracy).slice(0,3);
  const resume=u.resume?`go('practice','${u.resume}')`:`go('unit',${u.unit??firstTopic(u.last[0])})`;
- return `<div class="insightGrid">${todayPanel(plan,ids)}${weekPanel()}</div>
+ const date=new Date().toLocaleDateString('fa-IR',{weekday:'long',month:'long',day:'numeric'});
+ return `<div class="deskTitle"><h1>برنامهٔ امروز</h1><span>${ic('calendar',18)}${date}</span>
+ ${ch(ic('target',17)+' تنظیم برنامه',"go('planner')")}</div>
+ ${todayPanel(plan,ids)}
+ <div class="dashGrid"><div class="mainTrack">${routePanel(plan)}</div>
+ <div class="sideTrack">${weekPanel()}
+ <button class="formulaDoor card" onclick="go('formulas')"><span>${ic('formulas',26)}</span><div><b>مرور فرمول‌ها</b><small>جست‌وجو در روابط درس‌ها</small></div>${ic('arrow')}</button></div></div>
  <div class="metrics">${[['review',fa(due.length)+' مرور','موعد امروز و قبل','review'],['book',fa(pathLeft())+' فعالیت','تا هدف امروز','planner'],['exam',w.days>0?fa(w.days)+' روز':'تاریخ آزمون',w.days>0?'تا کنکور':'تنظیم برنامه','planner']].map(([icon,a,b,k])=>`<button onclick="go('${k}')"><span>${ic(icon,22)}</span><div><strong>${a}</strong><small>${b}</small></div></button>`).join('')}</div>
  ${w.days>0&&w.high?`<div class="caution">${shortLine(w)} · بازهٔ کسری ${fa(w.low)} تا ${fa(w.high)} فعالیت با فرض ۲ تا ۴ دقیقه ${link('جزئیات ظرفیت',"go('planner')")}</div>`:''}
- <div class="insightGrid lower">${routePanel(plan)}
+ <div class="lower">
  <section class="card pad stack weakBox"><div class="row wraps"><h2>کجا بیشتر تمرین کنم؟</h2>${link('نقشهٔ تسلط',"go('mastery')")}</div>
  ${weak.map(t=>unitRow(t,precision(t)+' · '+fa(t.distinct)+' سؤال')).join('')||`<p>${plan.some(t=>t.accuracy!==null)?'در مباحث با دادهٔ کافی، خطایی ثبت نشده است.':'برای تشخیص نقطهٔ ضعف دادهٔ کافی نیست. از هر مبحث به ۵ سؤال متفاوت پاسخ بده.'}</p>`}
  ${weak.length?'<small>کمترین دقت در همهٔ تلاش‌ها، پس از پاسخ به ۵ سؤال متفاوت در هر مبحث</small>':''}
@@ -127,7 +135,7 @@ function setup(step=1){
  const labels=['تاریخ آزمونت را انتخاب کن','هر روز چقدر فرصت داری؟','روی کدام درس‌ها تمرکز می‌کنی؟'];
  const body=step===1?`<label>تاریخ هدف<input type="date" max="9999-12-31" required min="${today()}" id="when" value="${draft.target}"></label>`:step===2?`<label>سقف فعالیت روزانه<input type="number" required min="1" max="500" id="daily" value="${draft.goal}"></label><label>زمان تمرین روزانه به دقیقه<input type="number" required id="duration" value="${budgetMinutes()}" min="3" max="1440"></label><small>هر فعالیت را ۳ دقیقه در نظر می‌گیریم. برنامه از ظرفیت زمان یا سقف تعداد فراتر نمی‌رود.</small>`:
  `<small>درس‌های منتخب یک و نیم برابر وزن می‌گیرند. برای وزن‌های عادی چیزی انتخاب نکن.</small>${order.map(s=>`<label class="focusRow"><input type="checkbox" value="${s}" ${draft.focus.includes(s)?'checked':''}>${S[s]}</label>`).join('')}`;
- pop(`<div class="stack"><div class="row">${tag('گام '+fa(step)+' از ۳')}${link('فعلاً رد شو','dismissIntro()')}</div><progress class="setupSteps" aria-label="پیشرفت راه‌اندازی" max="3" value="${step}"></progress><h2>${labels[step-1]}</h2>${body}${btn(step===3?'مشاهدهٔ برنامه':'ادامه',`advance(${step})`)}</div>`,'intro');
+ pop(`<div class="stack"><div class="setupBrand">${ic('book',26)} برنامه‌ریزی مطالعه در تراز</div><div class="row">${tag('گام '+fa(step)+' از ۳')}${link('فعلاً رد شو','dismissIntro()')}</div><progress class="setupSteps" aria-label="پیشرفت راه‌اندازی" max="3" value="${step}"></progress><h2>${labels[step-1]}</h2>${body}${btn(step===3?'مشاهدهٔ برنامه':'ادامه',`advance(${step})`)}</div>`,'intro');
 }
 function advance(step){
  if(step===1||step===2){
@@ -212,8 +220,20 @@ function financeLesson(t,qs,d,books=null){
  parts[0]=paragraph('از این مبحث '+fa(qs.length)+' سؤال در بانک '+ (study?S[q.s]:risk?'مدیریت سرمایه‌گذاری و ریسک':'مدیریت مالی')+' دارید.');
  let task=0,tipIndex=0,recIndex=0;
  const sub=s=>TarazMath.prose(s,true);
- for(const line of studyBlocks(lines)){
+ const blocks=studyBlocks(lines);
+ let passage=false,readingNo=0;
+ const opening=openingText(q.lessonId,t,lines);
+ parts[0]+=opening;
+ parts[1]+=extension(q.lessonId);
+ for(const [pos,line] of blocks.entries()){
   if(typeof line!=='string'){parts[k]+=line.html;continue}
+  if(q.lessonId===46&&line.startsWith('#'))passage=/^#(?:۴ |۵٫۵ )/.test(line);
+  if(passage)k=6;
+  if(line.startsWith('*(Paragraph')){
+   parts[6]+='<p lang="en" dir="ltr" class="passage">'+studyInline(line.replace(/^\*\((Paragraph \d+)\)\*/, '$1.'))+'</p>';
+   if(q.lessonId===46)parts[5]+=studyParagraph(teaching.passage[readingNo++][1])+recallButton('tip46-'+tipIndex++);
+   continue;
+  }
   if(line.startsWith('**')){parts[k]+=paragraph(line);continue}
   const bar=line.replace(/`[^`]+`/g,part=>' '.repeat(part.length)).indexOf('|');
   const a=bar>0?line.slice(1,bar):line.slice(1),b=bar>0?line.slice(bar+1):'';
@@ -221,11 +241,11 @@ function financeLesson(t,qs,d,books=null){
    case '§':{
     const [src,fAlt,fCap,fw,fh]=line.slice(1).split('|');
     const isW=src.endsWith('.webp');
-    parts[k]+='<figure class="inlineFig"><img loading="lazy" decoding="async" width="'+(fw||(isW?900:600))+'" height="'+(fh||(isW?520:420))+'" src="figures/'+esc(src)+'" alt="'+esc(fAlt)+'"><figcaption>'+studyInline(fCap)+'</figcaption>'+figureMath(src)+'</figure>';
+    parts[k]+='<figure class="inlineFig"><img loading="lazy" decoding="async" width="'+(fw||(isW?900:600))+'" height="'+(fh||(isW?520:420))+'" src="figures/'+esc(src)+'" alt="'+esc(fAlt.replaceAll('*',''))+'"><figcaption>'+studyInline(fCap)+'</figcaption>'+figureMath(src)+'</figure>';
    }break;
-   case '@':parts[k]+='<h4>'+studyInline(line.slice(1))+'</h4>';break;
+   case '@':parts[typeof blocks[pos+1]==='string'&&blocks[pos+1].startsWith('^')?6:k]+='<h4>'+studyInline(line.slice(1))+'</h4>';break;
    case '&':parts[k]+='<div class="relation localMath"><div dir="ltr">'+sub(a)+'</div>'+(b?paragraph(b):'')+'</div>';break;
-   case '^':parts[k]+='<details class="tryIt"><summary><strong>تمرین '+fa(++task)+'</strong><span dir="auto">'+studyInline(a)+'</span><small>مشاهدهٔ پاسخ</small></summary>'+paragraph(b)+recallButton('rec'+q.lessonId+'-'+recIndex++)+'</details>';break;
+   case '^':parts[6]+='<details class="tryIt"><summary><strong>تمرین '+fa(++task)+'</strong><span dir="auto">'+studyInline(a)+'</span><small>مشاهدهٔ پاسخ</small></summary>'+paragraph(b)+recallButton('rec'+q.lessonId+'-'+recIndex++)+'</details>';break;
    case '>':parts[k]+='<p class="sample" dir="ltr">'+studyInline(line.slice(1))+'</p>';break;
    case ':':if(k!==2||line.startsWith('::')){
     const rows=tables[chartIndex++];
@@ -233,9 +253,9 @@ function financeLesson(t,qs,d,books=null){
     parts[k]+='<div class="relation compareBox"><table><thead><tr>'+rows[0].map(cell=>'<th scope="col">'+studyInline(cell)+'</th>').join('')+'</tr></thead><tbody>'+rows.slice(1).map(row=>'<tr>'+row.map((cell,n)=>n?'<td dir="auto">'+studyInline(cell)+'</td>':'<th scope="row" dir="auto">'+studyInline(cell)+'</th>').join('')+'</tr>').join('')+'</tbody></table></div>';
    }break;
    case '~':parts[k]+='<div class="relation"><div dir="ltr">'+esc(a)+'<br>'+esc(b)+'</div></div>';break;
-   case '#':k=1;parts[k]+='<h3>'+studyInline(line.slice(1))+'</h3>';break;
-   case '=':{const lb=line.replace(/`[^`]+`/g,v=>' '.repeat(v.length)).lastIndexOf('|');const eq=lb>0?line.slice(1,lb):line.slice(1),ex=lb>0?line.slice(lb+1):'';k=2;parts[k]+='<div class="relation"><div dir="ltr">'+sub(eq)+'</div>'+paragraph(ex)+'</div>';}break;
-   case '+':k=3;parts[k]+='<h3>'+fa(++j)+' ・ '+studyInline(line.slice(1))+'</h3>';break;
+   case '#':k=passage?6:1;parts[k]+='<h3>'+studyInline(line.slice(1))+'</h3>';break;
+   case '=':{k=2;parts[k]+=relationCard(splitRelation(line));}break;
+   case '+':k=3;parts[k]+='<h3>'+fa(++j)+' ・ '+studyInline(a)+'</h3>'+(b?paragraph(b):'');break;
    case '!':k=4;parts[k]+='<div class="snare">'+link('آزمون '+fa(byId[a].y)+'، سؤال '+fa(byId[a].n),"go('practice','"+a+"')")+paragraph(b)+'</div>';break;
    case '*':k=5;parts[k]+=paragraph(line.slice(1))+recallButton('tip'+q.lessonId+'-'+tipIndex++);break;
    case '?':k=6;parts[k]+=(study?'<details class="selfCheck"><summary dir="auto">'+studyInline(a)+'</summary>'+paragraph(b)+'</details>':'<details class="recall"><summary dir="auto">'+studyInline(a)+'</summary><p dir="auto">'+studyInline(b)+'</p></details>').replace('</details>',recallButton('rec'+q.lessonId+'-'+recIndex++)+'</details>');break;
@@ -245,7 +265,7 @@ function financeLesson(t,qs,d,books=null){
  const figSrc=typeof i==='string'?i:(study?'study-'+i+'.svg':risk?'risk-'+i+'.svg':'finance-'+i+'.webp');
  const isWebp=figSrc.endsWith('.webp');
  const figW=isWebp?(typeof i==='string'?900:1200):600,figH=figSrc==='math-08-limits-deriv.svg'?482:isWebp?(typeof i==='string'?520:660):420;
- parts[0]+=topicFigure(q.lessonId)+'<figure class="referenceFigure"><img width="'+figW+'" height="'+figH+'" src="figures/'+esc(figSrc)+'" alt="'+esc(alt)+'"><figcaption>'+studyInline(caption)+'</figcaption>'+figureMath(figSrc)+'</figure>';
+ parts[0]+=topicFigure(q.lessonId)+'<figure class="referenceFigure"><img width="'+figW+'" height="'+figH+'" src="figures/'+esc(figSrc)+'" alt="'+esc(alt.replaceAll('*',''))+'"><figcaption>'+studyInline(caption)+'</figcaption>'+figureMath(figSrc)+'</figure>';
  parts[1]=diagramLink(q.lessonId)+parts[1];
  parts[6]+=btn('تمرین '+fa(qs.length)+' سؤال همین مبحث '+ic('arrow'),"openTopic('"+q.id+"')");
  parts[7]=Array.isArray(chapter)
@@ -258,6 +278,7 @@ function financeLesson(t,qs,d,books=null){
   const stepLinks=headings.map((h,n)=>ch(h,jump(1).replace('guide1','step'+(n+1)),'guideLink')).join('');
   parts[1]='<details class="stepList"><summary>انتخاب سرفصل · '+fa(headings.length)+' بخش</summary>'+stepLinks+'</details>'+parts[1];
  }
+ parts[7]+=closingText(q.lessonId);
  const past='<details class="oldDeck"><summary>کارت‌های مرور قبلی</summary>'+Lessons[t].cards.map(([front,back])=>'<details class="recall"><summary>'+studyInline(front)+'</summary><p>'+studyInline(back)+'</p></details>').join('')+'</details>';
  const toc=titles.map((v,n)=>ch(fa(n+1)+'  '+v,jump(n),'guideLink')).join('');
  return head(t,S[q.s]+' · جزوهٔ کنکور · '+fa(qs.length)+' سؤال',link('خلاصهٔ فصل و یادداشت‌ها',"go('lesson',"+q.s+","+q.b+")"))+

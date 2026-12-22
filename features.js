@@ -69,10 +69,10 @@ function planner(){
  const left=daysLeft();
  const plan=getPlan(Math.max(left||1,1));
  return head('برنامهٔ مطالعه','تاریخ در تقویم دستگاه انتخاب می‌شود. شمارش معکوس بر اساس روز محلی است.')+
- `${coachNav()}${capacityPanel()}<section class="card pad stack planCard"><h2>زمان و هدف من</h2><div class="form planSettings"><label>تاریخ هدف<input type="date" max="9999-12-31" id="target" value="${u.target}"></label><label>سقف فعالیت روزانه<input id="goal" type="number" min="1" max="500" value="${u.goal}"></label>${timeFields()}${weekFields()}${btn('ذخیره','saveGoal()')}</div></section>${routePanel(getPlan(1),true)}<section class="card pad stack"><div id="dailyCard" aria-live="polite">${dailyCard()}</div>
+ `${coachNav()}${capacityPanel()}${futurePanel()}<section class="card pad stack planCard"><h2>زمان و هدف من</h2><div class="form planSettings"><label>تاریخ هدف<input type="date" max="9999-12-31" id="target" value="${u.target}"></label><label>سقف فعالیت روزانه<input id="goal" type="number" min="1" max="500" value="${u.goal}"></label>${timeFields()}${weekFields()}${btn('ذخیره','saveGoal()')}</div></section>${routePanel(getPlan(1),true)}<section class="card pad stack"><div id="dailyCard" aria-live="polite">${dailyCard()}</div>
  <div class="row wraps">${left===null?picture(9):''}${ch('تغییر تمرکز درس‌ها','setup()')}<small>${u.focus.length?'وزن ۱٫۵ برابر برای '+u.focus.map(i=>S[i]).join('، '):'همهٔ درس‌ها با وزن عادی'}</small></div><h2>${left===null?'برای ساخت برنامه تاریخ هدف را وارد کن.':left>0?fa(left)+' روز تا هدف · '+new Date(u.target+'T12:00:00').toLocaleDateString('fa-IR'):left===0?'امروز روز هدف است.':'تاریخ هدف گذشته است.'}</h2>
  <details><summary>دلیل ترتیب برنامه</summary><p>ضریب درس را در فراوانی مبحث و در مجموع سهم خطا و ۰٫۲ ضرب می‌کنیم تا مرور مباحث قوی هم سهمی داشته باشد. تا ۵ سؤال متفاوت، سهم خطا برای تقسیم وقت ۰٫۵ فرض می‌شود. وزن با هر روز فاصله از آخرین تمرین یک بیست‌وهشتم بیشتر می‌شود و در ۲۸ روز به دو برابر می‌رسد. برای مبحث بدون تاریخ افزایش نداریم. وزن درس منتخب ۱٫۵ برابر است. تعداد تمرین‌ها با تقسیم ظرفیت روزهای هفته تا آزمون پس از کسر کار امروز متناسب با این وزن‌ها به دست می‌آید.</p></details>
- ${left>0?plan.filter(t=>t.suggested).map(t=>`<div class="flat edge" style="--c:${colors[t.s]}"><div class="row wraps">${link(esc(t.topic),`openTopic('${t.id}')`)}<b>${fa(t.suggested)} سهم از ظرفیت</b></div><small>${t.subject} · ${explainPlan(t)}</small></div>`).join('')||'همهٔ پاسخ‌های ثبت‌شده درست‌اند. مرورهای موعددار را انجام بده.':''}</section>`;
+ ${left>0?plan.filter(t=>t.suggested).map(t=>`<div class="flat edge" style="--c:${colors[t.s]}"><div class="row wraps">${link(esc(t.topic),`openTopic('${t.id}')`)}<b>${fa(t.suggested)} سهم از ظرفیت</b></div><small>${t.subject} · ${explainPlan(t)}</small></div>`).join('')||(plan.some(t=>t.wrong)||Q.some(q=>isWrong(q))?'تا روز آزمون سهم تازه‌ای باقی نمانده است.':'همهٔ پاسخ‌های ثبت‌شده درست‌اند. مرورهای موعددار را انجام بده.'):''}</section>`;
 }
 function saveGoal(){
  if(!$('#target').reportValidity())return;
@@ -93,10 +93,11 @@ function notebook(){
  <details><summary>نوبت‌های بعدی</summary>${list.filter(q=>u.reviews[q.id]).sort((a,b)=>u.reviews[a.id].due.localeCompare(u.reviews[b.id].due)).map(q=>`<div class="row wraps">${link(fa(q.id)+' · '+q.topic,`go('practice','${q.id}')`)}<small>${new Date(u.reviews[q.id].due+'T12:00:00').toLocaleDateString('fa-IR')}</small></div>`).join('')}</details></section>`;
 }
 function anki(){
- const lines=Q.filter(reviewSet).map(q=>{
+ const lines=Q.filter(q=>reviewSet(q)&&u.ans[q.id]).map(q=>{
   const reason=[isWrong(q)&&'غلط',u.stars[q.id]&&'نشان',u.confidence[q.id]==='guess'&&'حدسی'].filter(Boolean).join(' ');
   return [q.id+' · '+S[q.s]+' · '+q.topic+' · صفحه '+q.p+' · '+q.keywords,
-   'گزینه '+answer(q)+' · '+(q.solution||L[q.s][q.b][5]),reason||'مرور'].map(v=>v.replace(/[\t\r\n]+/g,' ').replaceAll('~','')).join('\t');
+   'گزینه '+answer(q)+' · '+(q.solution||L[q.s][q.b][5])+
+    (Object.hasOwn(NOTES,q.id)?' · ⚠ سؤال محل اختلاف · '+NOTES[q.id]:''),reason||'مرور'].map(v=>ankiText(v)).join('\t');
  });
  if(!lines.length)return toast('فعلاً سؤالی برای خروجی نیست.');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['#separator:tab\n#html:false\n#tags column:3\n'+lines.join('\n')],{type:'text/plain;charset=utf-8'}));
@@ -109,7 +110,7 @@ function printExam(id,solutions){
  target.innerHTML=`<h1>${esc(e.title)} · ${solutions?'پاسخ‌نامه':'آزمون'}</h1>`+e.ids.map((k,i)=>{
   const q=byId[k],url=`pages/${q.y}-${q.p}.webp`;
   const label=`<b>${fa(i+1)}. سال ${fa(q.y)}، سؤال ${fa(q.n)}</b>`;
-  if(solutions)return `<section>${label} · گزینهٔ ${fa(answer(q))}${disputeWarning(q)}<div>${formatSolution(q.solution)}</div></section>`;
+  if(solutions)return `<section>${label} · گزینهٔ ${fa(answer(q))}${e.ans[k]?disputeWarning(q):''}<div>${formatSolution(q.solution)}</div></section>`;
   if(q.s===0){
    if(seen.has(q.y))return '';
    seen.add(q.y);

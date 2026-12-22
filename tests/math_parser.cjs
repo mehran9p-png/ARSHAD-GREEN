@@ -26,3 +26,14 @@ assert.ok(!inline('در `1403-207` و `if only` و `a ___ receipt`').includes('<
 assert.ok(inline('اینجا `x_1` است').includes('<msub>'));
 assert.ok(!inline('~x^2 <img src=x onerror=alert(1)>~',true).includes('<img'));
 console.log('PASS example notation, bounds, nested exponents, matrices, vectors, conditional probability, safe mixed Persian and English');
+
+// Assert operands, not only the number of MathML constructs.
+const fraction=(a,b)=>'<mfrac><mrow><mn>'+a+'</mn></mrow><mrow><mn>'+b+'</mn></mrow></mfrac>';
+assert.ok(formula('100,000,000 / 40,000 = 2500').includes(fraction('100,000,000','40,000')));
+assert.match(formula('√200,000'),/<msqrt>(?:<mrow>)?<mn>200,000<\/mn>(?:<\/mrow>)?<\/msqrt>/);
+const call=formula('P_call = 30,000 / (500 × 0.75) = 30,000 / 375 = 80');
+assert.ok(call.includes(fraction('30,000','375')));
+assert.match(call,/<mfrac><mrow><mn>30,000<\/mn><\/mrow><mrow>.*?<mn>500<\/mn><mo>×<\/mo><mn>0.75<\/mn>/);
+assert.match(formula('حد چپ = حد راست'),/<mtext dir="rtl">حد چپ<\/mtext>.*<mtext dir="rtl">حد راست<\/mtext>/);
+assert.ok(!inline('1403/12/01').includes('mfrac'));
+console.log('PASS grouped numerals, numerator, denominator, radical scope and RTL terms');

@@ -1,7 +1,7 @@
 'use strict';
 const $=s=>document.querySelector(s), root=$('#root'),modal=$('#modal'),fa=n=>String(n).replace(/[0-9]/g,x=>'۰۱۲۳۴۵۶۷۸۹'[+x]),pct=(n,d)=>fa(d?Math.round(100*n/d):0)+'٪',esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),norm=s=>String(s).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replaceAll('ي','ی').replaceAll('ك','ک').replace(/[‌ ]/g,'').toLowerCase();
 const S=config.subjects.map(s=>s.title),order=[5,6,7,4,2,3,1,0],coef=config.subjects.map(s=>s.weight),colors=['#a24dbe','#36846d','#3466cd','#d15f83','#da8129','#7253e2','#058c86','#4072d5'],years=config.years.map(x=>x.year).reverse(),byId=Object.fromEntries(Q.map(q=>[q.id,q])),key='taraz-finance-v1',today=()=>new Date().toLocaleDateString('sv-SE'),D=86400000;
-const paths={home:'M3 10 12 3 21 10V21H15V14H9V21H3Z',book:'M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21',bank:'M3 5Q12 1 21 5V8Q12 12 3 8ZM3 8V13Q12 17 21 13V8M3 13V18Q12 23 21 18V13',exam:'M8 5H5V22H19V5H16M8 3H16V7H8ZM8 14L11 17L16 11',review:'M4 10A8.5 8.5 0 1 1 5 17M4 4V10H10M12 8V13L15 15',chart:'M4 19V12M10 19V6M16 19V10M22 19V3',moon:'M20 15A9 9 0 0 1 9 3A9.1 9.1 0 1 0 20 15Z',sun:'M16 12A4 4 0 1 1 8 12A4 4 0 1 1 16 12M12 2V4M2 12H4M20 12H22M12 20V22M5 5L6 6M18 18L19 19M5 19L6 18M18 6L19 5',arrow:'M20 12H4M11 5L4 12L11 19',back:'M4 12H20M13 5L20 12L13 19',mark:'M6 3H18V21L12 17L6 21Z',check:'M4 13L9 18L20 6',note:'M5 20L9 19L21 7L17 3L5 15ZM14 6L18 10',zoom:'M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10M15 15L21 21M7 10H13M10 7V13',close:'M5 5L19 19M5 19L19 5',star:'M12 2L15 9L22 10L17 15L18 22L12 18L6 22L7 15L2 10L9 9Z',target:'M21 12A9 9 0 1 1 12 3M17 12A5 5 0 1 1 12 7M12 12L21 3M17 3V7H21',0:'M2 5H13M8 2V5M11 5Q10 13 3 16M5 9Q7 13 11 15M12 21L17 9L22 21M14 17H20',1:'M3 21H21M5 21V12Q5 9 12 4Q19 9 19 12V21M12 4V2M10 21V16Q12 12 14 16V21M3 12H21',2:'M3 18V5M3 18H22M6 14L10 8L14 12L21 4M16 4H21V9',3:'M9 3H15V8H9ZM12 8V12M5 16V12H19V16M2 16H8V21H2ZM16 16H22V21H16Z',4:'M2 9L12 3L22 9ZM5 12V18M12 12V18M19 12V18M2 21H22',5:'M3 21H21M5 17V12M11 17V9M17 17V6M3 8L10 5L19 2',6:'M10 3A9 9 0 1 0 21 14H10ZM14 2V10H22Q21 3 14 2Z',7:'M5 2H19V22H5ZM8 6H16M8 11H9M12 11H13M16 11H16.1M8 15H9M12 15H13M16 15V19M8 19H9M12 19H13'};
+const paths={formulas:'M19 6V4H5L13 12L5 20H19V18',calendar:'M4 5H20V21H4ZM4 10H20M8 3V7M16 3V7M8 14H9M12 14H13M8 17H9',search:'M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10M15 15L21 21',home:'M3 10 12 3 21 10V21H15V14H9V21H3Z',book:'M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21',bank:'M3 5Q12 1 21 5V8Q12 12 3 8ZM3 8V13Q12 17 21 13V8M3 13V18Q12 23 21 18V13',exam:'M8 5H5V22H19V5H16M8 3H16V7H8ZM8 14L11 17L16 11',review:'M4 10A8.5 8.5 0 1 1 5 17M4 4V10H10M12 8V13L15 15',chart:'M4 19V12M10 19V6M16 19V10M22 19V3',moon:'M20 15A9 9 0 0 1 9 3A9.1 9.1 0 1 0 20 15Z',sun:'M16 12A4 4 0 1 1 8 12A4 4 0 1 1 16 12M12 2V4M2 12H4M20 12H22M12 20V22M5 5L6 6M18 18L19 19M5 19L6 18M18 6L19 5',arrow:'M20 12H4M11 5L4 12L11 19',back:'M4 12H20M13 5L20 12L13 19',mark:'M6 3H18V21L12 17L6 21Z',check:'M4 13L9 18L20 6',note:'M5 20L9 19L21 7L17 3L5 15ZM14 6L18 10',zoom:'M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10M15 15L21 21M7 10H13M10 7V13',close:'M5 5L19 19M5 19L19 5',star:'M12 2L15 9L22 10L17 15L18 22L12 18L6 22L7 15L2 10L9 9Z',target:'M21 12A9 9 0 1 1 12 3M17 12A5 5 0 1 1 12 7M12 12L21 3M17 3V7H21',0:'M2 5H13M8 2V5M11 5Q10 13 3 16M5 9Q7 13 11 15M12 21L17 9L22 21M14 17H20',1:'M3 21H21M5 21V12Q5 9 12 4Q19 9 19 12V21M12 4V2M10 21V16Q12 12 14 16V21M3 12H21',2:'M3 18V5M3 18H22M6 14L10 8L14 12L21 4M16 4H21V9',3:'M9 3H15V8H9ZM12 8V12M5 16V12H19V16M2 16H8V21H2ZM16 16H22V21H16Z',4:'M2 9L12 3L22 9ZM5 12V18M12 12V18M19 12V18M2 21H22',5:'M3 21H21M5 17V12M11 17V9M17 17V6M3 8L10 5L19 2',6:'M10 3A9 9 0 1 0 21 14H10ZM14 2V10H22Q21 3 14 2Z',7:'M5 2H19V22H5ZM8 6H16M8 11H9M12 11H13M16 11H16.1M8 15H9M12 15H13M16 15V19M8 19H9M12 19H13'};
 function ic(k,n=19,fill=false){return `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="${fill?'currentColor':'none'}" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[k]}"/></svg>`}
 let u,storageOK=true;
 
@@ -19,16 +19,17 @@ function tools(){
  const active=$('#tools').contains(document.activeElement)?document.activeElement.getAttribute('aria-label'):null;
  document.documentElement.classList.toggle('dark',u.dark);
  $('meta[name="theme-color"]').content=u.dark?'#101220':'#066961';
- $('#tools').innerHTML=`<button class="chip" onclick="go('stats')">${ic('chart',16)} کارنامه</button><button class="icon" title="نشان‌شده‌ها" aria-label="نشان‌شده‌ها" onclick="filterBank(-1,-1,0,'star')">${ic('mark')}</button><button class="icon" title="تغییر پوسته" aria-label="تغییر پوسته" onclick="u.dark=!u.dark;save()">${ic(u.dark?'sun':'moon')}</button>`
+ $('#tools').innerHTML=`<button class="chip" onclick="go('stats')">${ic('chart',16)} کارنامه</button><button class="icon" title="نشان‌شده‌ها" aria-label="نشان‌شده‌ها" onclick="filterBank(-1,-1,0,'star')">${ic('mark')}</button><button class="icon" title="تغییر پوسته" aria-label="تغییر پوسته" onclick="delete u.autoTheme;u.dark=!u.dark;save()">${ic(u.dark?'sun':'moon')}</button>`
  if(active)$('#tools [aria-label="'+active+'"]')?.focus({preventScroll:true});
 }
 const ch=(txt,fn,cl='ghost')=>`<button class="${cl}" onclick="${fn}">${txt}</button>`, btn=(txt,fn)=>ch(txt,fn,'btn'),link=(txt,fn)=>ch(txt,fn,'link'),tag=t=>`<span class="tag">${t}</span>`,head=(title,desc='',extra='')=>`<div class="row heading wraps"><div><h1>${title}</h1><div class="sub">${desc}</div></div>${extra}</div>`,bar=(x,y)=>`<div class="bar"><i style="width:${y?100*x/y:0}%"></i></div>`,sym=s=>`<span class="sym" style="--c:${colors[s]}">${ic(s,25)}</span>`,empty=t=>`<div class="empty card">${t}</div>`,sum=a=>a.reduce((x,y)=>x+y,0),shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const cards=L.flatMap((ls,s)=>ls.flatMap((a,b)=>[0,1].map(i=>({s,b,i,id:[s,b,i].join('-'),title:a[1+2*i],body:a[2+2*i]})))),topics=(s,b=-1)=>Q.filter(q=>q.s==s&&(b<0||q.b==b)),countRead=(s,b=-1)=>cards.filter(c=>c.s==s&&(b<0||c.b==b)&&u.read[c.id]).length,due=()=>cards.filter(c=>u.cards[c.id]?.date<calendarStart(1));
-u=loadProgress()
+u=loadProgress();
+deviceTheme?.addEventListener?.('change',event=>{if(u.autoTheme){u.dark=event.matches;tools()}});
 
-const navs=[['home','خانه'],['book','درسنامه'],['bank','بانک سؤال'],['exam','آزمون'],['review','مرور']];
+const navs=[['home','خانه'],['book','درسنامه'],['formulas','فرمول‌ها'],['bank','بانک سؤال'],['exam','آزمون'],['review','مرور']];
 let page='';
-function go(name,...args){const h=[name,...args].join('/');if(location.hash==='#'+h){render();window.scrollTo(0,0)}else location.hash=h}
+function go(name,...args){if(page==='formulas'&&typeof rememberLibrary==='function')rememberLibrary();const h=[name,...args].join('/');if(location.hash==='#'+h){render();window.scrollTo(0,0)}else location.hash=h}
 function render(){
  // A reload may retain the old fragment when the deadline fires between
  // writing the result and the browser committing the new location.
@@ -50,7 +51,7 @@ if(name==='bank'&&page!=='bank'&&page==='test')idx=0;
 if(page==='test'&&name!=='test')pauseViewing();
 page=name;
  tools();$('#nav').innerHTML=navs.map(([k,t])=>ch(ic(k)+t,`go('${k}')`,k===({unit:'book',lesson:'book',test:'exam',answers:'exam',result:'exam',practice:'bank',flash:'review',session:'review',weekly:'home',planner:'home',mastery:'home',mistakes:'review'}[name]||name)?'on':'')).join('');
- try{root.innerHTML=views[name](...a);if(name==="unit"&&root.querySelector(".unitBody"))root.insertAdjacentHTML("afterbegin",courseNav(u.last[0],u.unit));enhance();if(name==='test'&&u.exam){clock();watchQuestion()}if(name==='exam'&&$('#ey'))available()}catch(e){console.error(e);root.innerHTML=empty('این صفحه در دسترس نیست. '+link('تلاش دوباره','render()')+' '+link('خانه',"go('home')"))}
+ try{root.innerHTML=views[name](...a);if(name==="unit"&&root.querySelector(".unitBody"))root.insertAdjacentHTML("afterbegin",courseNav(u.last[0],u.unit));enhance();readerView(name,a);if(name==='test'&&u.exam){clock();watchQuestion()}if(name==='exam'&&$('#ey'))available()}catch(e){console.error(e);root.innerHTML=empty('این صفحه در دسترس نیست. '+link('تلاش دوباره','render()')+' '+link('خانه',"go('home')"))}
  if(u.exam&&name!=='test')root.insertAdjacentHTML('afterbegin',`<div class="row flat" style="margin-bottom:14px">آزمونت هنوز در جریان است. ${link('ادامهٔ آزمون',"go('test')")}</div>`)
 }
 window.onhashchange=()=>{render();window.scrollTo(0,0);if(!modal.open)root.focus({preventScroll:true})};
@@ -87,7 +88,7 @@ function breakdown(qs) {
 }
 function lesson(s=5,b=0){
  s=+s;b=+b;let a=L[s][b],qs=topics(s,b),all=topics(s);u.resume=null;u.unit=null;u.last=[s,b];save();
- return head('خلاصهٔ فصل · '+S[s],fa(all.length)+' سؤال در '+fa(years.length)+' آزمون',link('همهٔ درس‌ها '+ic('back'),"go('book')"))+`<div class="split" style="grid-template-columns:var(--lesson-grid, minmax(0,1fr) 315px)"><article class="card lesson stack unitBody" style="--c:${colors[s]}"><div class="row wraps">${picture(s)}<b>درس مبحثی و خودآزمایی</b></div><div class="flex wraps">${unitLinks(qs)}</div><div class="row wraps">${tag('مبحث '+fa(b+1)+' از '+fa(L[s].length))}<small>${fa(qs.length)} سؤال · ${pct(qs.length,all.length)} از درس</small></div><h2>${a[0]}</h2>${breakdown(qs)}${[0,1].map(i=>{let id=[s,b,i].join('-');return `<hr><div class="row"><h3>${a[1+2*i]}</h3>${ch(ic('check',16)+(u.read[id]?'خوانده شد':'خواندم'),`readCard('${id}')`,'chip '+(u.read[id]?'active':''))}</div><p dir="auto">${TarazMath.inline(a[2+i*2])}</p>`}).join('')}<div class="tip"><b>نکتهٔ آزمون</b><p>${TarazMath.inline(a[5])}</p></div><div class="flex wraps">${btn('تست‌های این مبحث '+ic('arrow'),`filterBank(${s},${b})`)}${ch('یادداشت '+ic('note',16),`note('l${s}-${b}')`)}${link('فلش‌کارت',`flashStart(${s},${b})`)}</div><hr><h3>خودآزمایی تألیفی</h3><p dir="auto">${a[6]}</p><div class="gap grid two compact" id="sample">${shuffle([7,8,9,10]).map((v,i)=>`<button class="option" data-correct="${v==7}" onclick="sample(this,${s},${b})"><b>${fa(i+1)}</b><span dir="auto">${a[v]}</span></button>`).join('')}</div><div id="why"></div><hr><div class="row wraps">${b?link('مبحث قبلی',`go('lesson',${s},${b-1})`):''}${b<L[s].length-1?btn('مبحث بعدی '+ic('arrow'),`go('lesson',${s},${b+1})`):btn('انتخاب درس',"go('book')")}</div></article><aside class="gap"><div class="card pad stack"><h3>فهرست مباحث</h3><div class="list">${L[s].map((t,i)=>ch(t[0]+`<small>${pct(topics(s,i).length,all.length)}</small>`,`go('lesson',${s},${i})`,b===i?'on':'')).join('')}</div></div><div class="card pad stack"><h3>تعداد سؤال در هر سال</h3><small>تعداد سؤال به تفکیک سال · از ${fa(years.at(-1))} تا ${fa(years[0])}</small><div class="bars" style="--c:${colors[s]}">${years.slice().reverse().map(y=>{const n=qs.filter(q=>q.y===y).length;return ch(fa(n)+`<i style="height:${2+66*n/Math.max(...years.map(y=>qs.filter(q=>q.y===y).length))}px"></i>`+fa(String(y).slice(-2)),`filterBank(${s},${b},${y})`,'')}).join('')}</div><small>با انتخاب هر ستون، سؤال‌های آن سال را ببین.</small></div></aside></div>`
+ return head('خلاصهٔ فصل · '+S[s],fa(all.length)+' سؤال در '+fa(years.length)+' آزمون',link('همهٔ درس‌ها '+ic('back'),"go('book')"))+`<div class="split" style="grid-template-columns:var(--lesson-grid, minmax(0,1fr) 315px)"><article class="card lesson stack unitBody" style="--c:${colors[s]}"><div class="row wraps">${picture(s)}<b>درس مبحثی و خودآزمایی</b></div><div class="flex wraps">${unitLinks(qs)}</div><div class="row wraps">${tag('مبحث '+fa(b+1)+' از '+fa(L[s].length))}<small>${fa(qs.length)} سؤال · ${pct(qs.length,all.length)} از درس</small></div><h2>${a[0]}</h2>${termNote(a.slice(0,6).join(" "),qs[0]?.lessonId)}${breakdown(qs)}${[0,1].map(i=>{let id=[s,b,i].join('-');return `<hr><div class="row"><h3>${a[1+2*i]}</h3>${ch(ic('check',16)+(u.read[id]?'خوانده شد':'خواندم'),`readCard('${id}')`,'chip '+(u.read[id]?'active':''))}</div><p dir="auto">${TarazMath.inline(a[2+i*2])}</p>`}).join('')}<div class="tip"><b>نکتهٔ آزمون</b><p>${TarazMath.inline(a[5])}</p></div><div class="flex wraps">${btn('تست‌های این مبحث '+ic('arrow'),`filterBank(${s},${b})`)}${ch('یادداشت '+ic('note',16),`note('l${s}-${b}')`)}${link('فلش‌کارت',`flashStart(${s},${b})`)}</div><hr><h3>خودآزمایی تألیفی</h3><p dir="auto">${TarazMath.inline(a[6])}</p><div class="gap grid two compact" id="sample">${shuffle([7,8,9,10]).map((v,i)=>`<button class="option" data-correct="${v==7}" onclick="sample(this,${s},${b})"><b>${fa(i+1)}</b><span dir="auto">${TarazMath.inline(a[v])}</span></button>`).join('')}</div><div id="why"></div><hr><div class="row wraps">${b?link('مبحث قبلی',`go('lesson',${s},${b-1})`):''}${b<L[s].length-1?btn('مبحث بعدی '+ic('arrow'),`go('lesson',${s},${b+1})`):btn('انتخاب درس',"go('book')")}</div></article><aside class="gap"><div class="card pad stack"><h3>فهرست مباحث</h3><div class="list">${L[s].map((t,i)=>ch(t[0]+`<small>${pct(topics(s,i).length,all.length)}</small>`,`go('lesson',${s},${i})`,b===i?'on':'')).join('')}</div></div><div class="card pad stack"><h3>تعداد سؤال در هر سال</h3><small>تعداد سؤال به تفکیک سال · از ${fa(years.at(-1))} تا ${fa(years[0])}</small><div class="bars" style="--c:${colors[s]}">${years.slice().reverse().map(y=>{const n=qs.filter(q=>q.y===y).length;return ch(fa(n)+`<i style="height:${2+66*n/Math.max(...years.map(y=>qs.filter(q=>q.y===y).length))}px"></i>`+fa(String(y).slice(-2)),`filterBank(${s},${b},${y})`,'')}).join('')}</div><small>با انتخاب هر ستون، سؤال‌های آن سال را ببین.</small></div></aside></div>`
 }
 function calendarStart(offset){
  const day=new Date();day.setHours(0,0,0,0);day.setDate(day.getDate()+offset);return day.getTime();
@@ -98,14 +99,28 @@ function note(id){pop(`<div class="row"><h3>یادداشت من</h3>${closeBtn}<
 function storeNote(id){let t=$('#memo').value.trim();if(t)u.notes[id]=t;else delete u.notes[id];save();modal.close();toast('یادداشت ذخیره شد');if(page==='stats')render()}
 function formatSolution(s){return TarazMath.inline(s,true)}
 function disputeWarning(q){
- return Object.hasOwn(NOTES,q.id)?`<aside class="caution dispute" role="note"><strong>⚠ سؤال محل اختلاف</strong><div>روش درست ممکن است به گزینهٔ کلید نرسد. ${esc(NOTES[q.id])}</div></aside>`:'';
+ return Object.hasOwn(NOTES,q.id)?`<aside class="caution dispute" data-original="${esc(NOTES[q.id])}" role="note"><strong>⚠ سؤال محل اختلاف</strong><div>روش درست ممکن است به گزینهٔ کلید نرسد. ${TarazMath.inline(NOTES[q.id],true)}</div></aside>`:'';
 }
-function solutionText(q){
- return `<details open class="solution"><summary>حل تشریحی · ${esc(q.topic)}</summary>${disputeWarning(q)}<div class="tip reading">${formatSolution(q.solution)}</div></details>
+function solutionText(q,showWarning=true){
+ return `<details open class="solution"><summary>حل تشریحی · ${esc(q.topic)}</summary>${showWarning?disputeWarning(q):''}<div class="tip reading">${formatSolution(q.solution)}</div>${termNote(q.solution,q.lessonId)}</details>
  <small>دفترچهٔ <bdi>${q.booklet}</bdi> · ${esc(q.originalTopic||q.topic)}</small>
  <div class="flex wraps">${link('درس مبحث و خودآزمایی',`go('unit',${q.lessonId})`)}${link('خلاصهٔ فصل',`go('lesson',${q.s},${q.b})`)}</div>`;
 }
 let f={s:-1,b:-1,y:0,mode:'all',search:''},pool=[],idx=0,revealed=false,chosen=0,reviewing=null,pg=0;
+const bankSession='taraz-bank-filter-v1';
+function rememberBank(){
+ try{sessionStorage.setItem(bankSession,JSON.stringify({f,idx}))}catch{}
+}
+function readBank(){
+ try{
+  const {f:v,idx:i}=JSON.parse(sessionStorage.getItem(bankSession));
+  if(!(v.s===-1||order.includes(v.s))||!(v.b===-1||Number.isInteger(v.b)&&L[v.s]?.[v.b])||
+     !(v.y===0||years.includes(v.y))||typeof v.search!=='string'||(v.exact!=null&&typeof v.exact!=='string')||
+     !['all','star','wrong','new','note','done','disputed','guess','due','notebook'].includes(v.mode))return;
+  f=v;idx=Number.isInteger(i)&&i>=0?i:0;
+ }catch{}
+}
+readBank();
 function filterBank(s=-1,b=-1,y=0,mode='all'){f={s,b,y,mode,search:''};idx=0;go('bank')}
 const options=(a,v)=>a.map(([i,t])=>`<option value="${i}" ${i==v?'selected':''}>${t}</option>`).join(''),select=(id,label,a,v,change='')=>`<label>${label}<select id="${id}" onchange="${change}">${options(a,v)}</select></label>`,yearOpts=years.map(y=>[y,fa(y)]),subOpts=order.map(s=>[s,S[s]]);
 function bank(){
@@ -113,14 +128,18 @@ function bank(){
  return head('بانک سؤال','سؤال‌های اصلی دفترچه، با امکان تمرین و مرور پاسخ‌ها',link('دفترچه و کلیدها',"go('sources')"))+`<section class="card mini stack">${f.exact?ch(esc(f.exact)+" ×","f.exact=null;idx=0;render()","chip active"):""}<div class="form bankFilters">${select('sub','درس',[[-1,'همهٔ درس‌ها'],...subOpts],f.s,"f.exact=null;f.s=+this.value;f.b=-1;idx=0;render()")}${select('topic','مبحث',[[-1,'همهٔ مباحث'],...bs],f.b,"f.exact=null;f.b=+this.value;idx=0;render()")}${select('year','سال',[[0,'همهٔ سال‌ها'],...yearOpts],f.y,"f.y=+this.value;idx=0;render()")}${select('type','وضعیت',[['all','همهٔ سؤال‌ها'],['star','نشان‌شده'],['wrong','اشتباه'],['new','بی‌پاسخ'],['note','یادداشت‌دار'],['done','دارای توضیح'],['disputed','محل اختلاف'],['guess','حدسی'],['due','مرور امروز'],['notebook','دفتر اشتباهات']],f.mode,"f.mode=this.value;idx=0;render()")}<label>جست‌وجو<input id="search" value="${esc(f.search)}" type="search" placeholder="شماره یا کلیدواژه…" oninput="f.search=this.value;idx=0;refreshBank()"></label></div></section><div id="play" class="sec">${bankBody()}</div>`
 }
 const searchIndex=new Map();
-function bankBody(){
+function bankResults(){
  const query=f.search.trim();
  pool=Q.filter(q=>(!f.exact||q.topic===f.exact)&&(f.s==-1||q.s==f.s)&&(f.b==-1||q.b==f.b)&&(!f.y||q.y==f.y)&&({
  all:1,disputed:!!u.ans[q.id]&&Object.hasOwn(NOTES,q.id),star:u.stars[q.id],wrong:isWrong(q),new:!u.ans[q.id],note:u.notes[q.id],done:!!q.solution,
  guess:u.confidence[q.id]==='guess',due:isDue(q),notebook:reviewSet(q)})[f.mode]&&
  (!query||TarazStudy.matches({year:q.y,number:q.n,code:q.booklet,subject:S[q.s],chapter:L[q.s][q.b][0],topic:q.topic,keywords:[q.keywords,q.originalTopic,q.id]},query,searchIndex,q.id)));
  if(['notebook','due','wrong'].includes(f.mode))prioritizeReview(pool);
- idx=Math.min(idx,Math.max(0,pool.length-1));intent='';chosen=0;revealed=false;pg=0;reviewing=null;
+ return pool;
+}
+function bankBody(){
+ bankResults();
+ idx=Math.min(idx,Math.max(0,pool.length-1));rememberBank();intent='';chosen=0;revealed=false;pg=0;reviewing=null;
  if(pool.length){u.resume=pool[idx].id;save()}return pool.length?player():empty((f.mode==='disputed'?'هنوز سؤال پاسخ‌داده‌شده‌ای با این شرایط نداری. سؤال‌های محل اختلاف فقط بعد از پاسخ در این فهرست می‌آیند. ':'سؤالی با این فیلترها پیدا نشد. ')+link('نمایش همه',"filterBank()"))}
 function refreshBank(){$('#play').innerHTML=bankBody();uxPlayer()}
 function practice(id){if(Object.hasOwn(byId,id)){u.resume=id;save()}pool=[byId[id]].filter(Boolean);idx=0;intent='';chosen=0;revealed=false;pg=0;reviewing=null;return pool.length?`<div id="play">${player()}</div>`:bank()}
@@ -163,7 +182,7 @@ function player(){
 
  const q=pool[idx],ex=page==='test'?u.exam:null,solved=reviewing||revealed,sel=ex?ex.ans[q.id]:reviewing?reviewing.ans[q.id]:chosen,a=L[q.s][q.b];
  return ` ${ex?`<div class="live"><div class="row"><b>سؤال ${fa(idx+1)} از ${fa(pool.length)}</b><span class="clock" id="timer" aria-label="زمان باقی‌مانده"></span></div>${bar(idx+1,pool.length)}</div>`:''}<div class="split test"><div class="gap"><section class="card pad stack"><div class="row wraps"><div class="flex wraps">${tag('کنکور '+fa(q.y))}<h3>سؤال ${fa(q.n)}</h3><span class="sub">${S[q.s]}</span></div><div class="flex">${!ex?ch(ic('note',18),`note('${q.id}')`,'icon').replace('<button','<button aria-label="یادداشت" title="یادداشت"'):''}<button class="icon" aria-label="نشان‌گذاری" title="نشان‌گذاری" id="star" aria-pressed="${!!(ex?.flags??u.stars)[q.id]}" onclick="mark('${q.id}')">${ic('mark',20,(ex?.flags??u.stars)[q.id])}</button></div></div><div id="paper" class="stack">${paper(q)}</div>${q.s&&(!pg||pg===q.p)?ch(ic("zoom",16)+" بزرگ‌نمایی صورت سؤال","zoom('pages/"+q.y+"-"+q.p+".webp',"+q.l+")","zoomHint link"):""}${q.s===0?`<small>شمارهٔ ${fa(q.n)} را در تصویر پیدا کن. برای متن مشترک، صفحهٔ قبل را هم می‌توانی ببینی.</small>`:''}${confidenceUI(q,ex)}<div class="choices" role="group" aria-label="انتخاب پاسخ">${[1,2,3,4].map(v=>`<button class="option ${solved?(answer(q)===v?'ok':sel===v?'no':''):sel===v?'sel':''}" ${solved?'disabled':'onclick="pick('+v+')"'}><span>گزینه</span><b>${fa(v)}</b></button>`).join('')}</div>
- ${solved?`<div class="flat stack"><div id="answerStatus" class="row wraps" tabindex="-1" role="status"><b class="good">${ic('check')} کلید ${fa(q.y)} · ${'گزینهٔ '+fa(answer(q))}</b><span class="${!sel?'muted':sel===answer(q)?'good':'bad'}">${!sel?'بدون پاسخ':sel===answer(q)?'پاسخ درست':'انتخاب شما، گزینهٔ '+fa(sel)}</span></div>${sel&&sel!==answer(q)?reasonPicker(q,reviewing?examToken(reviewing,q.id):practiceToken):""}${solutionText(q)}<p class="tiny"><b>نکتهٔ فصل · </b>${TarazMath.inline(a[5])}</p><div class="flex wraps">${sourceKey(q.y,q.n)}${q.ref?`<a href="${q.ref}" target="_blank" rel="noopener">حل در کنکور استادی ↗</a>`:''}${!reviewing?link('تلاش دوباره','move(idx)'):''}</div></div>`:''}
+ ${solved?`<div class="flat stack"><div id="answerStatus" class="row wraps" tabindex="-1" role="status"><b class="good">${ic('check')} کلید ${fa(q.y)} · ${'گزینهٔ '+fa(answer(q))}</b><span class="${!sel?'muted':sel===answer(q)?'good':'bad'}">${!sel?'بدون پاسخ':sel===answer(q)?'پاسخ درست':'انتخاب شما، گزینهٔ '+fa(sel)}</span></div>${sel&&sel!==answer(q)?reasonPicker(q,reviewing?examToken(reviewing,q.id):practiceToken):""}${solutionText(q,!!sel)}<p class="tiny"><b>نکتهٔ فصل · </b>${TarazMath.inline(a[5])}</p><div class="flex wraps">${sourceKey(q.y,q.n)}${q.ref?`<a href="${q.ref}" target="_blank" rel="noopener">حل در کنکور استادی ↗</a>`:''}${!reviewing?link('تلاش دوباره','move(idx)'):''}</div></div>`:''}
  ${page==='session'?stepActions(q):`<div class="row wraps">${ch(ic('back')+'قبلی','move(idx-1)','ghost').replace('<button',idx===0?'<button disabled':'<button')}${ex?link('پاک کردن پاسخ','pick(0)'):solved?'':link('نمایش کلید','pick(0)')}${idx<pool.length-1?btn('بعدی '+ic('arrow'),'move(idx+1)'):ex?btn('پایان آزمون','confirmFinish()'):reviewing?btn('کارنامه',"go('stats')"):btn('از ابتدا','move(0)')}</div>`}</section></div>
  ${page==='session'?'':`<aside class="card pad sticky stack">${ex?.simulation?mockNavigator(ex):''}${ex?`<small>پاسخ با ۱ تا ۴ · بعدی ← و قبلی → · نشان با F</small>`:''}<div class="row"><h3>${reviewing?'مرور پاسخ‌ها':'پاسخ‌برگ'}</h3>${tag(fa(idx+1)+' از '+fa(pool.length))}</div>${bar(idx+1,pool.length)}<div class="questions">${pool.slice(first,first+size).map((z,j)=>{let i=first+j,v=(ex||reviewing||u).ans[z.id];return ch(fa(z.n),`move(${i})`,'num '+((ex?.flags??u.stars)[z.id]?'flagged ':'')+(idx===i?'current':v?(ex?'filled':v===answer(z)?'filled':'wrong'):'')).replace('<button',`<button title="کنکور ${fa(z.y)} · ${S[z.s]}"`)}).join('')}</div>${pool.length>size?`<div class="row">${first?link('بخش قبل',`move(${first-size})`):''}<small>${fa(first+1)} تا ${fa(Math.min(pool.length,first+size))}</small>${first+size<pool.length?link('بخش بعد',`move(${first+size})`):''}</div>`:''}<small>${ex?fa(Object.keys(ex.ans).length)+' پاسخ ثبت شده · نوار نارنجی نشانهٔ مرور است.':'اعداد، شمارهٔ سؤال در دفترچهٔ اصلی هستند.'}</small>${ex?ch('پایان و تصحیح','confirmFinish()','ghost full'):reviewing?ch('بازگشت به نتیجه',`go('result','${reviewing.id}')`,'ghost full'):ch('آزمون از این سؤال‌ها',"go('exam','filtered')",'ghost soft full')}${(!u.exam||u.exam.helpers)?ch('فرمول و ماشین‌حساب','openTools()'):''}</aside>`}</div>`
 }
@@ -177,7 +196,7 @@ function updatePlayer(){
   (next&&!next.disabled?next:$('#answerStatus')||$('.num.current'))?.focus({preventScroll:true});
  }
 }
-function move(i){if(i<0||i>=pool.length)return;idx=i;if(page==='bank'){u.resume=pool[idx].id;save()}pg=0;revealed=false;intent='';chosen=0;if(page==='test'){if(!u.exam||Date.now()>=u.exam.end)return finish();collectTime(true);u.exam.i=i;save();watchQuestion()}updatePlayer();window.scrollTo(0,Math.max(0,$('#play').getBoundingClientRect().top+scrollY-90))}
+function move(i){if(i<0||i>=pool.length)return;idx=i;if(page==='bank'){rememberBank();u.resume=pool[idx].id;save()}pg=0;revealed=false;intent='';chosen=0;if(page==='test'){if(!u.exam||Date.now()>=u.exam.end)return finish();collectTime(true);u.exam.i=i;save();watchQuestion()}updatePlayer();window.scrollTo(0,Math.max(0,$('#play').getBoundingClientRect().top+scrollY-90))}
 function pick(v){
  if(page!=='test'&&(revealed||reviewing))return;
  const q=pool[idx];
@@ -190,12 +209,28 @@ function pick(v){
   if(v){rememberPractice(q,v);saveAnswer(q,v,intent||undefined)}
   if(page==='session'&&!intent&&isDue(q))u.reviews[q.id]={...u.reviews[q.id],due:TarazStudy.nextReview(today()).due};
  }
- save();updatePlayer();if(page!=='test'&&v===answer(q))toast('آفرین، درست پاسخ دادی.');
+ save();updatePlayer();
+ if(page==='bank'&&v&&f.mode==='new'){
+  const feedback=$('#answerStatus').parentElement;
+  for(const el of feedback.querySelectorAll('button'))if(el.getAttribute('onclick')==='move(idx)')el.setAttribute('onclick',"go('practice','"+q.id+"')");
+  refreshBank();
+  const aside=document.createElement('section');
+  aside.className='card pad stack';
+  aside.innerHTML='<div class="row wraps"><b>پاسخ سؤال '+fa(q.n)+' · '+fa(q.y)+'</b>'+link('بستن پاسخ','this.parentElement.parentElement.remove()')+'</div>';
+  aside.append(feedback);$('#play').prepend(aside);$('#answerStatus').focus();
+ }
+ if(page!=='test'&&v===answer(q))toast('آفرین، درست پاسخ دادی.');
 }
 let examIds=[];
 function exam(mode){
- let pre=mode==='filtered'&&pool.length>0;
- if(pre)examIds=pool.map(q=>q.id);
+ let pre=mode==='filtered';
+ if(pre){
+  try{const saved=JSON.parse(sessionStorage.getItem('taraz-filtered-v1'));
+   if(!pool.length&&Array.isArray(saved))pool=saved.filter(id=>typeof id==='string'&&Object.hasOwn(byId,id)).map(id=>byId[id]);
+  }catch{}
+  examIds=pool.filter(q=>f.mode!=='new'||!u.ans[q.id]).map(q=>q.id);
+  try{sessionStorage.setItem('taraz-filtered-v1',JSON.stringify(examIds))}catch{}
+ }
  return head('آزمون','نمرهٔ منفی یک‌سوم · امکان بازگشت و تغییر پاسخ',link('کارنامه‌های قبلی',"go('stats')"))+mockPanel()+`<div class="split"><div class="gap"><div class="card pad stack"><h2>آزمون سالانه</h2><p class="sub">سؤال‌های همهٔ درس‌های مدیریت مالی به ترتیب شمارهٔ دفترچه</p><div class="grid two">${years.map(y=>ch(`<span>کنکور ${fa(y)}</span><small>${fa(countYear(y))} سؤال · ${fa(yearInfo[y].minutes)} دقیقه</small>${ic('arrow',16)}`,`startYear(${y})`,'ghost row lift')).join('')}</div></div></div><aside class="card pad stack ${pre?'phoneFirst':''}"><h2>آزمون سفارشی</h2><div class="stack" id="builder">${pre?tag(fa(examIds.length)+' سؤال از فیلتر بانک'):select('ey','سال',[[0,'تمام سال‌ها'],...yearOpts],0,'available()')+`<div class="list">${order.map(s=>`<label class="flex"><input type="checkbox" value="${s}" checked onchange="available()" style="width:18px;height:18px;accent-color:#6747e2">${S[s]}</label>`).join('')}</div>`+link('انتخاب همه / هیچ‌کدام','toggleAll()')}<label>تعداد سؤال<input type="number" id="size" min="1" value="${pre?Math.min(examIds.length,20):20}"></label><label>زمان به دقیقه<input type="number" id="mins" value="25" min="1" max="360"></label><div id="available" class="sub"></div>${btn('شروع آزمون',`custom(${!!pre})`)}</div></aside></div>`
 }
 function toggleAll(){let box=[...document.querySelectorAll('#builder input[type=checkbox]')],v=!box.every(e=>e.checked);box.forEach(e=>e.checked=v);available()}
@@ -241,7 +276,7 @@ function review(){return head('مرور و فلش‌کارت','بعد از زد�
 let queue=[],retry=[],round=1,flipped=false,done=0;
 function flashStart(s,b=-1,d=false){queue=shuffle((d?due():cards).filter(c=>(s<0||c.s==s)&&(b<0||c.b==b)));if(!d)queue.sort((a,b)=>Number(!!u.cards[a.id])-Number(!!u.cards[b.id]));queue=queue.slice(0,15);round=1;retry=[];done=0;flipped=false;go('flash')}
 function flash(){if(!queue.length)return `<div class="card pad center stack"><h2>${done?'پایان مرور':'مرور کارت‌ها'}</h2><p>${fa(done)} پاسخ ثبت شد.</p>${btn('بازگشت به مرور',"go('review')")}</div>`;
- let c=queue[0];return `<div class="front stack"><div class="row">${tag('دور '+fa(round)+' · '+fa(queue.length)+' کارت مانده')}${link('خروج',"go('review')")}</div><article class="card pad flash"><small>ورق بزن · پس از نمایش پاسخ، راست یعنی بلدم و چپ یعنی نمی‌دانم.</small><small>${S[c.s]} / ${L[c.s][c.b][0]}</small><h2>${c.title}</h2>${flipped?`<p class="reading">${TarazMath.inline(c.body)}</p><div class="tip">${TarazMath.inline(L[c.s][c.b][5])}</div>`:'<p class="muted">مفهوم را با کلمات خودت توضیح بده.</p>'}</article><div class="flex wraps" style="justify-content:center">${flipped?ch('نمی‌دانم','rate(0)')+ch('با تردید','rate(1)')+btn('بلدم','rate(2)')+ch('آسان','rate(3)'):btn('نمایش پاسخ','flipped=true;render()')}</div></div>`}
+ let c=queue[0];return `<div class="front stack"><div class="row">${tag('دور '+fa(round)+' · '+fa(queue.length)+' کارت مانده')}${link('خروج',"go('review')")}</div><article class="card pad flash"><small>ورق بزن · پس از نمایش پاسخ، راست یعنی بلدم و چپ یعنی نمی‌دانم.</small><small>${S[c.s]} / ${L[c.s][c.b][0]}</small><h2>${c.title}</h2>${flipped?`<p class="reading">${TarazMath.inline(c.body)}</p><div class="tip">${TarazMath.inline(L[c.s][c.b][5])}</div>${termNote(c.body+" "+L[c.s][c.b][5],topics(c.s,c.b)[0]?.lessonId)}`:'<p class="muted">مفهوم را با کلمات خودت توضیح بده.</p>'}</article><div class="flex wraps" style="justify-content:center">${flipped?ch('نمی‌دانم','rate(0)')+ch('با تردید','rate(1)')+btn('بلدم','rate(2)')+ch('آسان','rate(3)'):btn('نمایش پاسخ','flipped=true;render()')}</div></div>`}
 function rate(v){let c=queue.shift(),o=u.cards[c.id],k=v===2?Math.min(3,(o?.level??-1)+1):0;if(!v&&round===1)retry.push(c);u.cards[c.id]=flashRecord(o,v+1);earn('flash'+c.id,5);save();done++;flipped=false;if(!queue.length&&retry.length){round=2;queue=retry;retry=[]}render()}
 function stats(){
  let r=score(Q,u.ans),learned=Object.values(u.read).filter(Boolean).length,days=Object.keys(u.days),streak=0;let date=new Date();if(!u.days[today()])date.setDate(date.getDate()-1);while(u.days[date.toLocaleDateString('sv-SE')]){streak++;date.setDate(date.getDate()-1)}
@@ -259,4 +294,4 @@ function sources(){
  <div class="grid two compact space">${years.map(y=>`<div class="card pad stack"><div class="row"><h3>${fa(y)} · <bdi>${yearInfo[y].code}</bdi></h3>${tag(fa(yearInfo[y].minutes)+' دقیقه')}</div><div class="flex wraps"><a href="${esc(SRC[y])}" target="_blank" rel="noopener">اصل دفترچه</a><a href="${esc(yearInfo[y].book.url)}">نسخهٔ بررسی‌شده</a>${sourceKey(y)}${[...new Set(Q.filter(q=>q.y===y).map(q=>q.keyFile))].slice(1).map(file=>link('ادامهٔ کلید',`zoom('${file}')`)).join('')}${ch('تمرین',`filterBank(-1,-1,${y})`,'chip')}</div></div>`).join('')}</div>`;
 }
 $('#collection').textContent=fa(config.collection);
-const views={weekly,session,home,mistakes,mastery,unit,planner,book,lesson,bank,practice,exam,test,answers,result,review,flash,stats,sources};render();if(!storageOK)toast('خواندن اطلاعات ذخیره‌شده ممکن نشد. برای حفظ پیشرفت از پشتیبان استفاده کن.')
+const views={formulas,weekly,session,home,mistakes,mastery,unit,planner,book,lesson,bank,practice,exam,test,answers,result,review,flash,stats,sources};render();if(!storageOK)toast('خواندن اطلاعات ذخیره‌شده ممکن نشد. برای حفظ پیشرفت از پشتیبان استفاده کن.')

@@ -86,7 +86,7 @@ function readinessPanel(at=Infinity){
 function mockPanel(){
  if(u.exam)return '<div class="card pad routePanel">'+btn('ادامهٔ آزمون جاری',"go('test')")+'</div>';
  return '<section class="card pad routePanel mockPanel"><div class="row wraps"><div><small>۸ درس · نمرهٔ منفی یک‌سوم</small><h2>شبیه‌ساز کنکور</h2></div>'+tag('بدون ابزار کمکی')+'</div>'+
- '<div class="mockControls"><label>بذر اختیاری برای بازتولید<input id="mockSeed" maxlength="48" dir="ltr" placeholder="مثلاً 1405"></label>'+
+ '<p class="sub">بذر تازه با توجه به سابقهٔ سؤال‌های دیده‌شده دفترچه می‌سازد. روی دستگاهی با سابقهٔ متفاوت، سؤال‌ها ممکن است فرق کنند. برای همان ترتیب از تکرار دفترچهٔ ذخیره‌شده استفاده کن.</p><div class="mockControls"><label>بذر اختیاری برای بازتولید<input id="mockSeed" maxlength="48" dir="ltr" placeholder="مثلاً 1405"></label>'+
  btn('بررسی دفترچه '+ic('arrow',16),'prepareMock()')+'</div><div id="mockPreview" aria-live="polite">'+mockInfo(0)+'</div></section>';
 }
 function mockInfo(y){

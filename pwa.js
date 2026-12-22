@@ -59,6 +59,18 @@ if(window.isSecureContext&&/^https?:$/.test(location.protocol)&&'serviceWorker' 
   watchInstall();
   info.textContent='در حال آماده‌سازی آفلاین · تا پایان دریافت، اتصال را حفظ کن.';
   try{
+   // Reuse the already parsed bank on first install. Its frozen serializer
+   // writes numeric year keys in descending order, unlike JSON.stringify.
+   // The worker checks every byte against the release hash before caching.
+   if(!sw.controller&&'caches' in window){
+    try{
+     const src=Object.keys(SRC).sort((a,b)=>b-a).map(k=>JSON.stringify(k)+':'+JSON.stringify(SRC[k])).join(',');
+     const text='const {Q,L,SRC,NOTES}={"Q":'+JSON.stringify(Q)+',"L":'+JSON.stringify(L)+',"SRC":{'+src+'},"NOTES":'+JSON.stringify(NOTES)+'};\n';
+     const base=new URL('./',location.href).href;
+     const stage=await caches.open('taraz:'+base+':bootstrap');
+     await stage.put(base+'bank.js',new Response(text,{headers:{'Content-Type':'text/javascript; charset=utf-8'}}));
+    }catch{} // Storage restricted: worker downloads normally.
+   }
    registration=await sw.register('./sw.js',{scope:'./',updateViaCache:'none'});
    // A controllerchange can occur before register() settles or be missed
    // on a restored page. Request the cached status independently of network.

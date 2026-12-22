@@ -1,0 +1,154 @@
+/* Taraz reading workspace */
+:root {--bg:#f5f7f6;--ink:#182e30;--muted:#536b6d;--line:#dfe7e5;--soft:#e0f4ed;--accent:#00785c;--rad:18px;--gap:20px;--sh:0 3px 12px #163e3505}
+html.dark {--bg:#101c20;--ink:#f2faf6;--card:#19292e;--muted:#b0c7c4;--line:#334849;--soft:#1b443e;--accent:#76eac3}
+body>header{box-shadow:0 2px 8px #12241d03}
+.top .logo{color:var(--accent);font-weight:900;gap:8px}
+.top nav button{border-radius:10px;font-weight:550;color:var(--muted)}
+.top nav button.on{background:var(--soft);color:var(--accent);border:0;box-shadow:none;font-weight:750}
+.top .tools :is(.icon,.chip){border-radius:11px}
+.top .tools .icon{background:var(--bg);border-color:transparent}
+.btn,.ghost,.chip,.option,.card .link{border-radius:11px}
+.btn{background:var(--accent);color:var(--card);font-weight:700}
+.deskTitle,.deskTitle span,.nextLabel,.dayCount,.streak,.sheetLink,.eqHead,.finder label,.magnification,.setupBrand{display:flex;align-items:center;gap:8px}
+.deskTitle{margin:0 0 20px;gap:16px;flex-wrap:wrap}
+.deskTitle h1{font-size:1.65rem}
+.deskTitle span{color:var(--muted);font-size:.92rem;border-inline-start:1px solid var(--line);padding-inline-start:16px}
+.deskTitle .ghost{margin-inline-start:auto;background:var(--card);color:var(--accent)}
+.landscape{position:relative;background:#e0f4eb url('art/summit.svg') left bottom/auto 100% no-repeat;border-radius:22px;overflow:hidden;isolation:isolate}
+.landCopy{padding:32px clamp(24px,3.2vw,46px);width:55%;color:#103e38}
+.nextLabel{font-size:.95rem;color:#126754;font-weight:650}
+.landCopy h2{font-size:clamp(1.48rem,2.35vw,2.1rem);line-height:1.5;margin:10px 0}
+.dayCount{font-size:.96rem;color:#335d56;gap:12px;flex-wrap:wrap}
+.dayCount i{width:4px;height:4px;background:currentColor;border-radius:50%}
+.landCopy .flex{margin-top:23px;gap:12px}
+.landCopy button{min-height:46px;padding:10px 22px;border-radius:12px;font-size:.97rem}
+.landCopy .btn{background:#00795c;color:white;gap:18px}
+.sheetLink{background:#ffffffbd;color:#085a47;border:1px solid #badccf;font-weight:650}
+.dark .landscape{background-color:#143933;background-blend-mode:luminosity}
+.dark .landscape:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#07282333,#143933 61%);z-index:-1}
+.dark .landCopy :is(h2,.dayCount,.nextLabel){color:#edfff8}
+.dark .sheetLink{background:#15312c;color:#ddfff0;border-color:#397863}
+.dashGrid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:var(--gap);margin-top:var(--gap);align-items:start}
+.sideTrack{display:grid;gap:16px}
+.dashGrid .card{margin:0;border:1px solid var(--line);box-shadow:var(--sh)}
+.dashGrid .routePanel{padding:22px 26px}
+.dashGrid .routePanel>.row>div{display:flex;flex-direction:column;gap:4px}
+.dashGrid .routePanel>.row small{color:var(--accent);font-size:.86rem;font-weight:650}
+.dashGrid .routePanel h2{font-size:1.2rem}
+.dashGrid .routePanel>.bar{margin-block:15px;height:6px}
+.dashGrid .road li{padding-block:13px}
+.dashGrid .road li:first-child .stepNo{color:var(--card);background:var(--accent)}
+.dashGrid .road small{font-size:.8rem;line-height:1.8}
+.dashGrid .road li b{font-size:.97rem}
+.dashGrid .road .link{background:var(--bg);padding:6px 12px}
+.dashGrid .weekBox{padding:22px 24px;gap:14px}
+.weekAmount{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.streak{margin-inline-start:auto;color:var(--accent);background:var(--soft);font-size:.79rem;padding:3px 9px;border-radius:10px;gap:5px}
+.weeklyBars>div>div{background:var(--bg);width:min(74%,32px);height:78px;border-radius:7px}
+.weeklyBars .now>div{background:var(--soft);box-shadow:inset 0 -3px var(--accent)}
+.weeklyBars .now small{padding:1px 6px}
+.formulaDoor{display:flex;align-items:center;text-align:start;justify-content:start;gap:14px;padding:18px 22px;white-space:normal;color:var(--ink)}
+.formulaDoor span{width:46px;aspect-ratio:1;display:grid;place-items:center;background:#fff1d8;color:#9e5d14;border-radius:13px}
+.formulaDoor b,.formulaDoor small{display:block}
+.formulaDoor b{font-size:1rem}
+.formulaDoor>svg{margin-inline-start:auto;color:var(--accent)}
+.formulaDoor:hover{border-color:var(--accent)}
+.setupBrand{color:var(--accent);font-size:1.14rem;font-weight:750}
+dialog.intro{padding:30px;border-radius:20px;border:1px solid var(--line)}
+dialog.intro .btn{width:100%;margin-top:24px}
+dialog.intro::backdrop{background:#05281e66;backdrop-filter:blur(3px)}
+/* Reference library and lesson cards */
+.finder{display:flex;gap:14px;padding:12px;margin-block:20px}
+.finder label{flex:1;min-width:0;color:var(--muted);padding-inline:10px}
+.finder input{border:0;background:transparent;padding-inline:4px;font-size:1rem}
+.finder select{width:min(34%,280px)}
+#eqCount{font-size:.9rem;color:var(--muted)}
+.formulaGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:14px}
+#root .eqCard{border-radius:16px;min-width:0;padding:0;background:var(--card);border:1px solid var(--line);overflow:visible;text-align:start;direction:rtl;color:var(--ink);box-shadow:var(--sh)}
+.formulaGrid .eqCard{display:flex;flex-direction:column;margin:0}
+.eqHead{justify-content:space-between;padding:8px 18px 8px 10px;background:color-mix(in srgb,var(--soft) 55%,var(--card));border-radius:15px 15px 0 0;color:var(--accent);font-size:.94rem}
+.expandEq{height:38px;width:38px;border-radius:10px;color:var(--accent)}
+.expandEq:hover{background:var(--card)}
+#root .eqCard .equations{font:1.23rem/1.6 vaz;text-align:center;color:var(--ink);margin:0;padding:12px clamp(8px,1.4vw,20px);letter-spacing:normal}
+#root .eqCard .equations .tm{font-size:1.08em;margin-block:0;padding-block:.52em;justify-content:center}
+#root .eqCard>p{margin:0 18px;padding:13px 0;border-top:1px solid var(--line);color:var(--muted);font:normal .98rem/2 vaz;text-align:start}
+#root .eqCard>.link{align-self:flex-start;margin:auto 8px 8px}
+#root .unitBody .eqCard{margin-block:22px;scroll-margin-block:110px}
+.unitBody .tm,.reading .tm{font-size:1.08em;color:var(--ink)}
+.tm{column-gap:.23em;row-gap:.45em}
+.mathPan{display:block;min-width:0;max-width:100%;overflow-x:auto;padding-block:4px;scrollbar-width:thin;direction:ltr;text-align:left}
+.tm:not(button *,summary *,a *,label *,dialog *){cursor:zoom-in}
+#root :is(.studyGuide,.financeGuide) .unitBody p{line-height:2.15}
+#root .guideNav .guideLink{border-radius:10px;font-size:.93rem}
+#root .guideNav .guideLink:hover{background:var(--soft)}
+#root .guideNav .guideLink:nth-of-type(3){color:var(--accent);background:var(--soft);font-weight:650}
+#root .unitBody section:focus:not(:focus-visible){outline:none}
+.mathDialog{width:min(900px,96vw);padding:22px}
+.lens{overflow:auto;max-height:52dvh;background:var(--bg);border-radius:14px;margin:18px 0 12px;text-align:center;padding:18px;line-height:1.55}
+.lens .tm,.lens .equations{font-size:1em;max-inline-size:none;width:max-content;min-width:100%;justify-content:center;flex-wrap:nowrap}
+.lens .tm{padding-block:.45em}
+.panHelp:not([hidden]){display:flex;gap:6px;align-items:center;justify-content:center;font-size:.8rem;color:var(--muted);text-align:center;margin-bottom:10px}
+.panHelp button{color:var(--accent);padding:8px;min-width:40px}
+.magnification{justify-content:center;gap:18px;margin-bottom:12px}
+.magnification button{width:44px;font-size:1.2rem}
+.magnification output{min-width:48px;text-align:center}
+.mathDialog p{line-height:2.1}
+@media(max-width:1100px){
+ .landscape{background-size:65% auto}
+ .landCopy{width:59%}
+ .top nav button{padding-inline:9px}
+}
+@media(max-width:920px){
+ .dashGrid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+ .top nav button{gap:4px;padding-inline:6px;font-size:.82rem}
+ .formulaGrid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:790px){
+ .deskTitle{gap:8px;margin-bottom:14px}
+ .deskTitle h1{font-size:1.3rem}
+ .deskTitle span{font-size:.8rem;padding-inline-start:8px}
+ .deskTitle span svg{display:none}
+ .deskTitle .ghost{font-size:.8rem;padding:6px 10px;min-height:38px}
+ .landscape{background-size:68% auto}
+ .landCopy{width:65%;padding:22px}
+ .landCopy button{font-size:.86rem;padding:8px 14px}
+ .dashGrid{grid-template-columns:minmax(0,1fr);gap:14px}
+ .dashGrid .routePanel,.dashGrid .weekBox{padding:16px}
+ .dashGrid .routePanel h2{font-size:1rem}
+ .dashGrid .road li b{font-size:.88rem}
+ .dashGrid .road .link{padding:4px 8px}
+ .finder{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:8px}
+ .finder input{font-size:.87rem}
+ .finder select{width:100%}
+ .top nav{padding-inline:2px;gap:0}
+ .top nav button{font-size:clamp(9px,2.7vw,12px);padding:6px 0;gap:2px;min-width:0;white-space:nowrap}
+ #root .eqCard .equations{font-size:1.07rem}
+ #root .eqCard>p{font-size:.93rem;margin-inline:12px}
+ .mathDialog{padding:14px}
+ .lens{padding:10px}
+}
+@media(max-width:560px){
+ .landscape{background-size:auto 155px;border-radius:18px}
+ .dark .landscape:before{background:linear-gradient(0deg,#0b392d55 0,#143933 154px)}
+ .landCopy{width:100%;padding:20px 18px 156px}
+ .landCopy h2{font-size:1.38rem;margin:7px 0}
+ .dayCount,.nextLabel{font-size:.84rem;gap:8px}
+ .landCopy .flex{margin-top:16px}
+ .landCopy button{min-height:42px}
+ .deskTitle .ghost svg{display:none}
+ .deskTitle .ghost{padding-inline:7px}
+ .top .tools{gap:4px}
+ .top .tools .chip{font-size:.74rem}
+ .top .tools .icon{width:36px}
+ .formulaGrid{gap:12px}
+ .eqHead{padding-block:5px}
+}
+@media(max-width:370px){
+ .deskTitle h1{font-size:1.08rem}
+ .deskTitle .ghost,.deskTitle span{font-size:.72rem}
+ .landCopy button{padding:7px 11px}
+ .landCopy .flex{gap:7px}
+ .landscape{background-size:115% auto}
+ .landCopy{padding-bottom:125px}
+ .top nav button{font-size:9px}
+}
