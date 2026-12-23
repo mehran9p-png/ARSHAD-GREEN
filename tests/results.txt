@@ -1,147 +1,48 @@
-تراز | نسخهٔ 31825569de0b | 23/23 | Chromium (Edge) | Playwright
-SHA-256 (offline-list.json) 9973e43cb4eb0f8bbf6f2a7cc35f9af2849bb04aede85ee23cfe02d87daedcbf
-خلاصهٔ اجرای نهایی، کد خروج و سطرهای نتیجهٔ هر برنامه. جزئیات پیمایش‌ها در delivery/verification.json است.
+Taraz Silver · b09da55db7c0 · Edge / Playwright · 23 suites
+نتیجهٔ نهایی هر مجموعه و گزیدهٔ خروجی اجرا. مجموعه‌های دارای وقفهٔ مرورگر مجدداً بدون افزایش مهلت اجرا شدند.
 
---- adaptive.cjs | exit 0 ---
-چهار درجهٔ مرور، بردار مرجع، موعدها، ۵۰ جفت دفترچه و سهم ۴۹ مبحث
+core.cjs  |  exit 0
+PASS actual player labels, highlighted options, original key digest and 8600 score cases for 1720 questions
+PASS bidirectional مساله / مسئله and امار, all 220 math questions
+PASS search, intervals, clock, goal allocation, all-year grading, backup validation and v1 migration
+PASS financial calculators, zero-coupon duration/convexity, IRR domain, scenario weights
+
+adaptive.cjs  |  exit 0
 PASS FSRS-6 vector four grades, leap day, delay, wrong/guess and 53 stable key points in one queue
 PASS weekly calendar, 32 horizons, zero-day and saturation; 9 due -> 6 slots, 3 still queued
 PASS 50 seeded exam pairs, 49 proportional quotas per paper, exact stored replay and 8 repeat counts, missing timing
 PASS sparse suppression and full coach bounds on synthetic 1720/1720: 95 100
 
---- adaptive_ui.py | exit 0 ---
-مرور در تقویم، بازپخش پس از تغییر سابقه، پشتیبان نسخهٔ ۳ و تکمیل آزمون منقضی
-PASS weekly inputs, offline reading, key-point and question grades in existing queue
-PASS 8 repeat disclosures, seed replay after progress change, exact v3 restore including FSRS/calendar/reading/seed; no external requests
-PASS recovery of stale #test immediately after timeout with exactly one result
+studio.cjs  |  exit 0
+PASS budget 98 slots, deficit 52 [32,82], target pressure and review priority, 49 units, 53 key points
+PASS daily streak, Saturday boundary, coverage badges, exactly two forced repeats, scores -33.333 to 100 and 3-day evidence floor
+PASS active v2 -> v3, v3 all fields, strict invalid data and independent changes in two tabs
 
---- arithmetic.py | exit 0 ---
-اجرای محاسبات و نمونه‌های عددی ثبت‌شده
-
---- audit.py | exit 0 ---
-۱۶ مسیر، دو پوسته، بزرگ‌نمایی، چند تب، قطع شبکه و تعویض نسخه
-PASS midnight, leap day, unchanged deadline, automatic submission, 2 blanks, confidence after answering in exam
-PASS finish from stale tab keeps latest answer, flag and confidence
-PASS valid leap target, 5-digit year rejected in both forms, keyboard file chooser and focus, manual theme and practice confidence
-PASS three digit sets, English previous page and return 1405-11
-PASS 16 routes, 2 themes, reflow at 340/390/640/320/195/170 CSS px, text contrast sample, icon labels, reduced motion
-PASS 200% CSS zoom, 16 routes at 1280, 390 and 340
-PASS 4000 practice + 2000 exam records, all 1720 answers, strict restore, goal 500, time cap 480 to year 9999
-PASS /taraz/ manifest, scope, one bank transfer, offline launch, update blocked in exam and home, cancel then accept
-
---- browser.py | exit 0 ---
-بازیابی، جست‌وجو، چاپ، آزمون، ۴۹ درس، ۱۴۷ کارت و حرکت با صفحه‌کلید
-PASS routes, localStorage recovery, backup download, corrupt/incomplete/legacy/current imports, notes, Anki, search and review
-PASS annual and custom exams, flags, clearing, persisted deadline, grading, timeout, print DOM and tool settings
-PASS Chromium 159.0.4402.72 RTL, desktop 1366 and mobile 390/340, dark mode, goal, formulas, English, crops, zoom, no page errors
-PASS all 49 units, 147 original cards, 14 extended lessons with separate interactive quizzes and bank links
-PASS onboarding, skip, focus, dashboard, units, question links, plan vs CSV, keyboard, themes, three digit sets, three widths
-
---- coach.cjs | exit 0 ---
-آمار تمرین، اولویت مرور، برآورد، زمان پاسخ و پشتیبان نسخهٔ ۲
+coach.cjs  |  exit 0
 PASS 20 wrong, top cause 10/20, topic 14/20, weekly counts, repeats, legacy unknown and retry
 PASS 49 neutral topics, coverage 5/N, accuracy 2/5, 12 days, priorities 91.43 vs 63, quotas 6/4, readiness and forecast guards
 PASS 60s average, >2x 190s, fast correct 4, slow wrong 1, timeout tail 2, old records and deadline cap
 PASS file protocol guard in JS VM without service worker access
 PASS old v2 answers, both note types, cards, SRS, days, settings, flags, old results, active exam, additive merge
 
---- coach_ui.py | exit 0 ---
-شش مسیر، تایمر، تم، خطاهای تمرین، بازیابی و بازگردانی در چند عرض
-PASS cold start and skips, one-touch practice and exam reasons, two tabs, timer across reload and tab close, optional v2 fields, reset and reimport
-PASS six routes, 340/390/1440, light and dark, reduced motion, 49 topics, no overflow or page errors
-
---- compare.py | exit 0 ---
-تطبیق کلیدها، ۱۱۶ توضیح اختلاف و صفر کلید معلق
-PASS unique key-summary columns, 716C, 0 pending keys, 27 historical notes match remaining.csv plus two flagged returns and 87 freeze alerts (116 total)
-
---- core.cjs | exit 0 ---
-۱۷۲۰ کلید، ۸۶۰۰ حالت نمره، پشتیبان نسخهٔ ۱ و محاسبات مالی
-PASS actual player labels, highlighted options, original key digest and 8600 score cases for 1720 questions
-PASS bidirectional مساله / مسئله and امار, all 220 math questions
-PASS search, intervals, clock, goal allocation, all-year grading, backup validation and v1 migration
-PASS financial calculators, zero-coupon duration/convexity, IRR domain, scenario weights
-
---- fixes.py | exit 0 ---
-پنهان‌بودن ۱۱۶ هشدار پیش از پاسخ و نمایش درست پس از پاسخ، بازیابی اطلاعات
-PASS incomplete intro reload and explicit skip, امار 220/220 math items, آأإئؤ, −۳۳٫۳۳٪
-PASS dispute filter hides unanswered IDs and exact search, then admits only the submitted ID
-PASS two real tabs, answer and note then theme, active exam and response preserved with storage listener detached on stale tab
-PASS exact dispute filter, 116/116 hidden before reveal, matching text in 116/116 solutions and 116/116 graded exam reviews
-PASS v2 legacy backup with exam, duplicate IDs and invalid end rejected, cancel/confirm history deletion and progress reset
-PASS malformed and partial data archived byte-for-byte, warnings, valid answers salvaged, failed archive blocks overwrite
-PASS legacy late-hour due today, midnight for new flashcard and FSRS 4-day interval, no browser errors
-
---- images.py | exit 0 ---
-بازشدن تصاویر، پرونده‌های دفترچه، جای برش و شمارهٔ صفحه
-PASS all image files decoded, PDF signatures, page references, crop bounds and year/subject groups: 88 {'.webp': 272, '.pdf': 10, '.jpg': 2}
-
---- inline_audit.py | exit 0 ---
-۴۹ واحد، ۳۳۲ تمرین و تداخل متن و فرمول در عرض ۳۴۰
-PASS 49 units, eight subjects, 332 exercises at 340px, no flagged markup, collisions or overflow
-
---- inline_examples.py | exit 0 ---
-نمونه‌های درون‌خطی واحدهای ۸ تا ۱۲ در دو عرض
-
---- lesson_audit.py | exit 0 ---
-تصاویر، کنتراست، پیوند سؤال و عرض تمام ۴۹ واحد در دو پوسته
-PASS lesson_audit (49 topics, 340/1366, light/dark, images, links, contrast, zero overflow/errors/external)
-
---- math_coverage.py | exit 0 ---
-کنترل اندازه و سرریز در ۳ عرض، ۴۹ واحد و ۱۱۶ گروه فرمول و سپس همهٔ ۱۷۲۰ حل در عرض کارت ۲۴۵ پیکسل
-PASS 340 minimum 12.168 internal overflow 0
-PASS 390 minimum 12.168 internal overflow 0
-PASS 1366 minimum 12.168 internal overflow 0
-Counts {'count': 6815, 'raw': 0, 'width': 0, 'extra': 133, 'small': 0, 'exerciseMath': 598}
-PASS all 49 units, 332 exercises, 1720 solutions, summaries, mobile geometry, required MathML structures
-
---- math_offline.py | exit 0 ---
-آماده‌سازی پس از خطای موقت، فونت محلی و ریاضی پس از قطع شبکه
-PASS offline ready after transient 503, validated 520 assets 49313876 bytes
-PASS offline mobile, local font, real fractions and matrices after reload
-PASS 1402–05 annual previews, annual and mock starts, 150 eligible questions, 9,000,000 ms, deadline preserved
-
---- math_parser.cjs | exit 0 ---
-توان تودرتو، کران، ماتریس، احتمال شرطی و ترکیب فارسی و انگلیسی
+math_parser.cjs  |  exit 0
 PASS example notation, bounds, nested exponents, matrices, vectors, conditional probability, safe mixed Persian and English
 PASS grouped numerals, numerator, denominator, radical scope and RTL terms
 
---- offline.py | exit 0 ---
-نصب، بازکردن صفحهٔ تازه بدون شبکه، آزمون و بازیابی، به‌روزرسانی تأییدی
-PASS install 31825569de0b 520 assets 49313876 bytes 3990 ms local Chromium
-PASS offline reload, unseen page, practice and cause, timed test, recovery, result and tools iframe
-PASS version notification, no silent change on reload, explicit switch and identical localStorage
-PASS browser without service worker
-PASS direct file:// navigation
-
---- revision.py | exit 0 ---
-ثبات متن، کلید و درس‌ها و مقایسهٔ ۵۳۰ نمونهٔ عددی و نمادین
+revision.py  |  exit 0
 PASS raw keyOption SHA256 57d61fde7ef970a54d20ba95449ae94f532e883983da239463082743e673cc55 held 0
 PASS solution floors A90 B65 C40, topics and CSV, 49 lessons, 147 cards, 825452 art bytes
 PASS 530 arithmetic and symbolic probes against recorded run. Not a proof of full solution correctness.
 
---- studio.cjs | exit 0 ---
-ظرفیت، بازهٔ کسری، برآورد نمره، داده‌های قدیمی و چند تب
-PASS budget 98 slots, deficit 52 [32,82], target pressure and review priority, 49 units, 53 key points
-PASS daily streak, Saturday boundary, coverage badges, exactly two forced repeats, scores -33.333 to 100 and 3-day evidence floor
-PASS active v2 -> v3, v3 all fields, strict invalid data and independent changes in two tabs
+arithmetic.py  |  exit 0
 
---- studio_ui.py | exit 0 ---
-برنامهٔ هفتگی، موعد نکته، پشتیبان نسخهٔ ۳ و آزمون ۱۵۰ سؤالی
-PASS offline 63 minutes, 21 slots, 1559 deficit, tip48-0 1 to 4 days, weekly goal 132, exact v3 file round-trip
-PASS no external requests, timed exam motion off, 150 clean questions, low-evidence range suppressed
+compare.py  |  exit 0
+PASS unique key-summary columns, 716C, 0 pending keys, 27 historical notes match remaining.csv plus two flagged returns and 87 freeze alerts (116 total)
 
---- study_system.py | exit 0 ---
-۵۳۶ ارجاع، ۱۱ آزمون سالانه، ۱۰ ترکیبی، صف، شبیه‌ساز و مرور پس از آزمون
-PASS content, key and solution hashes
-PASS 536 prompt references, 11 complete annual exams, 10 mixed papers with 8 contiguous dispute-free blocks
-PASS day plan saved order, reload, correct, wrong and guess, unique daily credit
-PASS unified queue, enrollment, removal, correct adaptive advance for each source
-PASS simulation, no hints, jumping, timed reload, export/import active attempt, 1 correct and 1 incorrect, 148 skipped, weighted grade, review
-PASS additive multi-tab merge and strict rejection of invalid references
-PASS light/dark 340,390,1280, offline reload including post-exam review
+images.py  |  exit 0
+PASS all image files decoded, PDF signatures, page references, crop bounds and year/subject groups: 88 {'.webp': 272, '.pdf': 10, '.jpg': 2}
 
---- release24.py | exit 0 ---
-۲۴ کنترل، بررسی معنای ریاضی و خروجی، ۹۱ محاسبه و سناریوهای جست‌وجو، بانک، برنامه و تم
+release24.py  |  exit 0
 NUMERIC 91
 PASS 1 []
 PASS 2 no title pipes
@@ -157,7 +58,7 @@ PASS 11 4 paragraphs, 16 questions
 PASS 12 332
 PASS 13 [304, 295, 299, 309, 279, 272, 272, 295, 295]
 PASS 14 balanced headings
-PASS 15 520
+PASS 15 521
 PASS 16 Anki 1405-56 blocked
 PASS 17 py-fsrs
 PASS 18 53 stable IDs, 49 deferred
@@ -165,8 +66,85 @@ PASS 19 14 days, three activity types
 PASS 20 percentage only
 PASS 21 normalized and 12 per batch
 PASS 22 unit 8 contrast
-TOUCH 80 4180
+TOUCH 80 4172
 PASS 23 []
 PASS 24 seed dependency and clean mock
+PASS toast clearance and navigation targets at 170,340,390,1366
+PASS back to filtered exam, last bookmark and last note removed
 FLOW {"deviceDark": true, "deviceLight": true, "manual": true, "FV": [["FV", "5", 3, 420], ["FV", "5", 3, 420]], "batches": [["", "", 36, 420], ["", "", 36, 420]], "pool": [1720, 1719], "feedback": true, "omitted": true, "filtered": true, "bank": true, "exam": true, "fixed": [1, 1, 1, 1, true, 0, 0, false, true], "weekly": [1, 1, 1, 1, true, 0, 0, false, true], "hidden": true, "ankiNotes": 116, "errors": []}
 PASS device, manual override, bank, refresh, exam, Anki, plan, history
+
+audit.py  |  exit 0
+PASS midnight, leap day, unchanged deadline, automatic submission, 2 blanks, confidence after answering in exam
+PASS finish from stale tab keeps latest answer, flag and confidence
+PASS valid leap target, 5-digit year rejected in both forms, keyboard file chooser and focus, manual theme and practice confidence
+PASS three digit sets, English previous page and return 1405-11
+PASS 16 routes, 2 themes, reflow at 340/390/640/320/195/170 CSS px, text contrast sample, icon labels, reduced motion
+PASS 200% CSS zoom, 16 routes at 1280, 390 and 340
+PASS 4000 practice + 2000 exam records, all 1720 answers, strict restore, goal 500, time cap 480 to year 9999
+PASS /taraz/ manifest, scope, one bank transfer, offline launch, update blocked in exam and home, cancel then accept
+
+browser.py  |  exit 0
+PASS routes, localStorage recovery, backup download, corrupt/incomplete/legacy/current imports, notes, Anki, search and review
+PASS annual and custom exams, flags, clearing, persisted deadline, grading, timeout, print DOM and tool settings
+PASS Chromium 159.0.4402.78 RTL, desktop 1366 and mobile 390/340, dark mode, goal, formulas, English, crops, zoom, no page errors
+PASS all 49 units, 147 original cards, 14 extended lessons with separate interactive quizzes and bank links
+PASS onboarding, skip, focus, dashboard, units, question links, plan vs CSV, keyboard, themes, three digit sets, three widths
+
+fixes.py  |  exit 0
+PASS incomplete intro reload and explicit skip, امار 220/220 math items, آأإئؤ, −۳۳٫۳۳٪
+PASS dispute filter hides unanswered IDs and exact search, then admits only the submitted ID
+PASS two real tabs, answer and note then theme, active exam and response preserved with storage listener detached on stale tab
+PASS exact dispute filter, 116/116 hidden before reveal, matching text in 116/116 solutions and 116/116 graded exam reviews
+PASS v2 legacy backup with exam, duplicate IDs and invalid end rejected, cancel/confirm history deletion and progress reset
+PASS malformed and partial data archived byte-for-byte, warnings, valid answers salvaged, failed archive blocks overwrite
+PASS legacy late-hour due today, midnight for new flashcard and FSRS 4-day interval, no browser errors
+
+adaptive_ui.py  |  exit 0
+PASS weekly inputs, offline reading, key-point and question grades in existing queue
+PASS 8 repeat disclosures, seed replay after progress change, exact v3 restore including FSRS/calendar/reading/seed; no external requests
+PASS recovery of stale #test immediately after timeout with exactly one result
+
+coach_ui.py  |  exit 0
+PASS cold start and skips, one-touch practice and exam reasons, two tabs, timer across reload and tab close, optional v2 fields, reset and reimport
+PASS six routes, 340/390/1440, light and dark, reduced motion, 49 topics, no overflow or page errors
+
+studio_ui.py  |  exit 0
+PASS offline 63 minutes, 21 slots, 1559 deficit, tip48-0 1 to 4 days, weekly goal 132, exact v3 file round-trip
+PASS no external requests, timed exam motion off, 150 clean questions, low-evidence range suppressed
+
+study_system.py  |  exit 0
+PASS content, key and solution hashes
+PASS 536 prompt references, 11 complete annual exams, 10 mixed papers with 8 contiguous dispute-free blocks
+PASS day plan saved order, reload, correct, wrong and guess, unique daily credit
+PASS unified queue, enrollment, removal, correct adaptive advance for each source
+PASS simulation, no hints, jumping, timed reload, export/import active attempt, 1 correct and 1 incorrect, 148 skipped, weighted grade, review
+PASS additive multi-tab merge and strict rejection of invalid references
+PASS light/dark 340,390,1280, offline reload including post-exam review
+
+lesson_audit.py  |  exit 0
+PASS lesson_audit (49 topics, 340/1366, light/dark, images, links, contrast, zero overflow/errors/external)
+
+inline_audit.py  |  exit 0
+PASS 49 units, eight subjects, 332 exercises at 340px, no flagged markup, collisions or overflow
+
+inline_examples.py  |  exit 0
+
+math_coverage.py  |  exit 0
+PASS 340 minimum 12.168 internal overflow 0
+PASS 390 minimum 12.168 internal overflow 0
+PASS 1366 minimum 12.168 internal overflow 0
+Counts {'count': 6815, 'raw': 0, 'width': 0, 'extra': 133, 'small': 0, 'exerciseMath': 598}
+PASS all 49 units, 332 exercises, 1720 solutions, summaries, mobile geometry, required MathML structures
+
+offline.py  |  exit 0
+PASS install b09da55db7c0 521 assets 49324510 bytes 5889 ms local Chromium
+PASS offline reload, unseen page, practice and cause, timed test, recovery, result and tools iframe
+PASS version notification, no silent change on reload, explicit switch and identical localStorage
+PASS browser without service worker
+PASS direct file:// navigation
+
+math_offline.py  |  exit 0
+PASS offline ready after transient 503, validated 521 assets 49324510 bytes
+PASS offline mobile, local font, real fractions and matrices after reload
+PASS 1402–05 annual previews, annual and mock starts, 150 eligible questions, 9,000,000 ms, deadline preserved

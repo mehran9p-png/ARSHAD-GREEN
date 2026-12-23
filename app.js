@@ -25,11 +25,14 @@ function tools(){
 const ch=(txt,fn,cl='ghost')=>`<button class="${cl}" onclick="${fn}">${txt}</button>`, btn=(txt,fn)=>ch(txt,fn,'btn'),link=(txt,fn)=>ch(txt,fn,'link'),tag=t=>`<span class="tag">${t}</span>`,head=(title,desc='',extra='')=>`<div class="row heading wraps"><div><h1>${title}</h1><div class="sub">${desc}</div></div>${extra}</div>`,bar=(x,y)=>`<div class="bar"><i style="width:${y?100*x/y:0}%"></i></div>`,sym=s=>`<span class="sym" style="--c:${colors[s]}">${ic(s,25)}</span>`,empty=t=>`<div class="empty card">${t}</div>`,sum=a=>a.reduce((x,y)=>x+y,0),shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const cards=L.flatMap((ls,s)=>ls.flatMap((a,b)=>[0,1].map(i=>({s,b,i,id:[s,b,i].join('-'),title:a[1+2*i],body:a[2+2*i]})))),topics=(s,b=-1)=>Q.filter(q=>q.s==s&&(b<0||q.b==b)),countRead=(s,b=-1)=>cards.filter(c=>c.s==s&&(b<0||c.b==b)&&u.read[c.id]).length,due=()=>cards.filter(c=>u.cards[c.id]?.date<calendarStart(1));
 u=loadProgress();
+deviceTheme?.addEventListener?.('change',e=>{if(u.autoTheme){u.dark=e.matches;tools()}});
 
 
 const navs=[['home','خانه'],['book','درسنامه'],['formulas','فرمول‌ها'],['bank','بانک سؤال'],['exam','آزمون'],['review','مرور']];
 let page='';
-function go(name,...args){if(page==='formulas'&&typeof rememberLibrary==='function')rememberLibrary();const h=[name,...args].join('/');if(location.hash==='#'+h){render();window.scrollTo(0,0)}else location.hash=h}
+function go(name,...args){if(page==='formulas'&&typeof rememberLibrary==='function')rememberLibrary();const h=[name,...args].join('/');
+ if(h==='exam/filtered'&&['bank','practice'].includes(page))rememberExamPool();
+ if(location.hash==='#'+h){render();window.scrollTo(0,0)}else location.hash=h}
 function render(){
  // A reload may retain the old fragment when the deadline fires between
  // writing the result and the browser committing the new location.
@@ -100,7 +103,7 @@ function calendarStart(offset){
 function readCard(id){u.read[id]=!u.read[id];if(u.read[id]){u.cards[id]??={date:calendarStart(1),level:0};earn('r'+id,10)}else if(u.cards[id]?.level===0)delete u.cards[id];save();let y=scrollY;render();scrollTo(0,y)}
 function sample(el,s,b){if($('#why').innerHTML)return;for(let e of $('#sample').children){e.disabled=true;if(e.dataset.correct==='true')e.classList.add('ok')}if(el.dataset.correct==='false')el.classList.add('no');$('#why').innerHTML=`<div class="flat">${L[s][b][11]}</div>`;earn('sample'+s+'-'+b,5);save()}
 function note(id){pop(`<div class="row"><h3>یادداشت من</h3>${closeBtn}</div><textarea rows="7" maxlength="4000" id="memo" placeholder="نکته یا روش حل را بنویس…">${esc(u.notes[id])}</textarea>${btn('ذخیره',`storeNote('${id}')`)}`)}
-function storeNote(id){let t=$('#memo').value.trim();if(t)u.notes[id]=t;else delete u.notes[id];save();modal.close();toast('یادداشت ذخیره شد');if(page==='stats')render()}
+function storeNote(id){let t=$('#memo').value.trim();if(t)u.notes[id]=t;else delete u.notes[id];save();modal.close();if(page==='bank'&&f.mode==='note'&&!t)refreshBank();toast('یادداشت ذخیره شد');if(page==='stats')render()}
 function formatSolution(s){return TarazMath.inline(s,true)}
 function disputeWarning(q){
  return Object.hasOwn(NOTES,q.id)?`<aside class="caution dispute" data-original="${esc(NOTES[q.id])}" role="note"><strong>⚠ سؤال محل اختلاف</strong><div>روش درست ممکن است به گزینهٔ کلید نرسد. ${TarazMath.inline(NOTES[q.id],true)}</div></aside>`:'';
@@ -155,7 +158,10 @@ function mark(id){
   if(flags[id])u.reviews[id]??=TarazStudy.nextReview(today());
   else if(!isWrong(byId[id])&&u.confidence[id]!=='guess'&&!u.reviews[id]?.fsrs)delete u.reviews[id];
  }
- save();updatePlayer();toast(flags[id]?'نشان شد':'از نشان‌ها برداشته شد');
+ save();
+ if(page==='bank'&&!flags[id]&&(f.mode==='star'||(f.mode==='notebook'&&!reviewSet(byId[id]))))refreshBank();
+ else updatePlayer();
+ toast(flags[id]?'نشان شد':'از نشان‌ها برداشته شد');
 }
 function paper(q){
  const p=pg||q.p,src='pages/'+q.y+'-'+p+'.webp',clip=q.s!==0&&p===q.p;
@@ -225,15 +231,23 @@ function pick(v){
  }
  if(page!=='test'&&v===answer(q))toast('آفرین، درست پاسخ دادی.');
 }
-let examIds=[];
+let examIds=[],filteredSnapshot;
+function rememberExamPool(){
+ filteredSnapshot={ids:pool.map(q=>q.id),unanswered:page==='bank'&&f.mode==='new'};
+ try{sessionStorage.setItem('taraz-filtered-v1',JSON.stringify(filteredSnapshot))}catch{}
+}
+function filteredIds(){
+ let snapshot=filteredSnapshot;
+ if(!snapshot)try{snapshot=JSON.parse(sessionStorage.getItem('taraz-filtered-v1'))}catch{}
+ if(Array.isArray(snapshot))snapshot={ids:snapshot,unanswered:f.mode==='new'};
+ if(!Array.isArray(snapshot?.ids))return [];
+ return [...new Set(snapshot.ids)].filter(id=>typeof id==='string'&&Object.hasOwn(byId,id)&&(!snapshot.unanswered||!u.ans[id]));
+}
 function exam(mode){
  let pre=mode==='filtered';
  if(pre){
-  try{const saved=JSON.parse(sessionStorage.getItem('taraz-filtered-v1'));
-   if(!pool.length&&Array.isArray(saved))pool=saved.filter(id=>typeof id==='string'&&Object.hasOwn(byId,id)).map(id=>byId[id]);
-  }catch{}
-  examIds=pool.filter(q=>f.mode!=='new'||!u.ans[q.id]).map(q=>q.id);
-  try{sessionStorage.setItem('taraz-filtered-v1',JSON.stringify(examIds))}catch{}
+  examIds=filteredIds();
+  if(!examIds.length)return head('آزمون سفارشی')+empty('سؤالی در این مجموعه باقی نمانده است. '+link('بازگشت به بانک سؤال',"go('bank')"));
  }
  return head('آزمون','نمرهٔ منفی یک‌سوم · امکان بازگشت و تغییر پاسخ',link('کارنامه‌های قبلی',"go('stats')"))+mockPanel()+`<div class="split"><div class="gap"><div class="card pad stack"><h2>آزمون سالانه</h2><p class="sub">سؤال‌های همهٔ درس‌های مدیریت مالی به ترتیب شمارهٔ دفترچه</p><div class="grid two">${years.map(y=>ch(`<span>کنکور ${fa(y)}</span><small>${fa(countYear(y))} سؤال · ${fa(yearInfo[y].minutes)} دقیقه</small>${ic('arrow',16)}`,`startYear(${y})`,'ghost row lift')).join('')}</div></div></div><aside class="card pad stack ${pre?'phoneFirst':''}"><h2>آزمون سفارشی</h2><div class="stack" id="builder">${pre?tag(fa(examIds.length)+' سؤال از فیلتر بانک'):select('ey','سال',[[0,'تمام سال‌ها'],...yearOpts],0,'available()')+`<div class="list">${order.map(s=>`<label class="flex"><input type="checkbox" value="${s}" checked onchange="available()" style="width:18px;height:18px;accent-color:#6747e2">${S[s]}</label>`).join('')}</div>`+link('انتخاب همه / هیچ‌کدام','toggleAll()')}<label>تعداد سؤال<input type="number" id="size" min="1" value="${pre?Math.min(examIds.length,20):20}"></label><label>زمان به دقیقه<input type="number" id="mins" value="25" min="1" max="360"></label><div id="available" class="sub"></div>${btn('شروع آزمون',`custom(${!!pre})`)}</div></aside></div>`
 }

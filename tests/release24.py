@@ -124,6 +124,11 @@ with sync_playwright() as pw:
  check(23,not faults,faults)
  go('exam')
  check(24,'سابقهٔ متفاوت' in p.inner_text('main') and r("""()=>{const m=mockPaper(0,'test');return m.ids.length===150&&m.t===150&&m.ids.every(id=>!Object.hasOwn(NOTES,id))}"""),'seed dependency and clean mock')
+ go('home')
+ for width in [170,340,390,1366]:
+  p.set_viewport_size(dict(width=width,height=820))
+  assert r("""()=>{toast('پیام آزمایشی');const t=$('#toast'),n=$('#nav');return t.getBoundingClientRect().bottom<=n.getBoundingClientRect().top&&getComputedStyle(t).pointerEvents==='none'&&[...n.children].every(b=>b.offsetWidth>=40&&b.offsetHeight>=40)}"""),width
+ print('PASS toast clearance and navigation targets at 170,340,390,1366')
  extra=scenarios(b,root)
  print('FLOW',json.dumps(extra,ensure_ascii=False),flush=True)
  assert_flows(extra)

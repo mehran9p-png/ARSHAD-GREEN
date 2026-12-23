@@ -88,3 +88,31 @@ body #root .btn,body dialog .btn{color:white;background:linear-gradient(166deg,#
  #root input::placeholder{color:var(--muted);opacity:1}
  dialog.intro{background:var(--card);color:var(--ink)}
 }
+
+/* Keep controls discernible without relying on colour alone. */
+@media screen {
+ body #root .btn,body dialog .btn,.dark body #root .btn,.dark body dialog .btn{background-color:#303030}
+ .choices .option.ok::before{content:'✓';font-weight:900}
+ .choices .option.no::before{content:'×';font-weight:900}
+ .choices .option:is(.ok,.no):disabled{opacity:1;color:var(--ink);gap:4px}
+ .choices .option.ok:disabled{border:2px solid var(--ink)}
+ .choices .option.no:disabled{border:2px dashed var(--muted)}
+ :is(button,input,select,summary,a):focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+ #root .tm{overflow-x:auto}
+ @media(max-width:272px){
+ header .top #nav{grid-template-columns:repeat(3,minmax(0,1fr));border-radius:20px;bottom:2px}
+ #nav button:nth-child(4) svg{margin:0;padding:0;box-shadow:none;background:none;color:inherit}
+ body:not([data-page=test]){padding-bottom:126px}
+ html{scroll-padding-bottom:126px}
+ .launches{grid-template-columns:1fr}
+ }
+}
+
+/* Notifications must not cover the bottom navigation or intercept clicks. */
+@media screen {
+ #toast{pointer-events:none;max-width:min(94%,560px);overflow-wrap:anywhere}
+ body:not([data-page=test]) #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
+ @media(max-width:272px){
+  body:not([data-page=test]) #toast{bottom:calc(132px + env(safe-area-inset-bottom))}
+ }
+}

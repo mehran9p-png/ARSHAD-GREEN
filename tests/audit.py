@@ -77,7 +77,7 @@ with TemporaryDirectory() as tmp,sync_playwright() as pw:
     assert opened==[chooser.value] and chooser.value.element.get_attribute('type')=='file'
     chooser.value.set_files([])
     theme='[aria-label="تغییر پوسته"]'
-    for color in ['#101220','#066961']:
+    for color in ['#191919','#ffffff']:
         p.locator(theme).focus();p.keyboard.press('Enter')
         assert r("""document.activeElement.getAttribute('aria-label')==='تغییر پوسته'&&document.querySelector('meta[name="theme-color"]').content""")==color
         assert r("getComputedStyle(document.activeElement).outlineStyle==='solid'")
@@ -164,7 +164,7 @@ if(ratio<(parseFloat(s.fontSize)>=(+s.fontWeight>=700?18.66:24)?3:4.5))issues[co
     p.wait_for_function("navigator.serviceWorker.controller&&$('#offlineInfo').dataset.ready",timeout=120000)
     manifest=json.loads((site/'manifest.webmanifest').read_text())
     release=json.loads((site/'offline-list.json').read_text())
-    assert manifest['theme_color']=='#066961' and manifest['background_color']=='#f6f7fc'
+    assert manifest['theme_color']=='#ffffff' and manifest['background_color']=='#f6f6f6'
     assert r("async()=> (await navigator.serviceWorker.ready).scope")==url
     assert r("document.querySelector('link[rel=manifest]').href")==url+'manifest.webmanifest'
     from urllib.parse import urljoin
