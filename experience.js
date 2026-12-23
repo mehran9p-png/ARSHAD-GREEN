@@ -95,6 +95,14 @@ function dashboard(){
  return `<div class="deskTitle"><h1>برنامهٔ امروز</h1><span>${ic('calendar',18)}${date}</span>
  ${ch(ic('target',17)+' تنظیم برنامه',"go('planner')")}</div>
  ${todayPanel(plan,ids)}
+ <div class="launches">
+ ${[
+ ['book','آخرین مطالعه',u.resume?'ادامهٔ تمرین از آخرین سؤال':'بازگشت به آخرین مبحث',resume],
+ ['exam','شبیه‌ساز کنکور','آزمون سالانه و سفارشی',"go('exam')"],
+ ['review','مرور امروز',fa(due.length)+' مورد برای مرور',"go('review')"],
+ ...(!u.exam||u.exam.helpers?[['formulas','فرمول و محاسبه','ابزارهای مالی و ماشین‌حساب','openTools()']]:[])
+ ].map(([icon,title,sub,action])=>`<button class="launch" onclick="${action}"><span>${ic(icon,23)}</span><div><b>${title}</b><small>${sub}</small></div>${ic('arrow',18)}</button>`).join('')}
+ </div>
  <div class="dashGrid"><div class="mainTrack">${routePanel(plan)}</div>
  <div class="sideTrack">${weekPanel()}
  <button class="formulaDoor card" onclick="go('formulas')"><span>${ic('formulas',26)}</span><div><b>مرور فرمول‌ها</b><small>جست‌وجو در روابط درس‌ها</small></div>${ic('arrow')}</button></div></div>
@@ -105,7 +113,7 @@ function dashboard(){
  ${weak.map(t=>unitRow(t,precision(t)+' · '+fa(t.distinct)+' سؤال')).join('')||`<p>${plan.some(t=>t.accuracy!==null)?'در مباحث با دادهٔ کافی، خطایی ثبت نشده است.':'برای تشخیص نقطهٔ ضعف دادهٔ کافی نیست. از هر مبحث به ۵ سؤال متفاوت پاسخ بده.'}</p>`}
  ${weak.length?'<small>کمترین دقت در همهٔ تلاش‌ها، پس از پاسخ به ۵ سؤال متفاوت در هر مبحث</small>':''}
  ${ch(ic('note')+' دفتر اشتباهات',"go('mistakes')")}</section></div>
- <div class="quick">${ch(ic('book')+' آخرین مطالعه',resume)}${ch(ic('exam')+' شبیه‌ساز کنکور',"go('exam')")}${!u.exam||u.exam.helpers?ch(ic('chart')+' فرمول و محاسبه','openTools()'):''}</div>
+
  <div class="row space"><h2>درس‌های من</h2>${link('همهٔ مباحث',"go('book')")}</div>${subjects()}
  <div id="dailyCard" aria-live="polite">${dailyCard(plan)}</div>
  <div class="row space"><h2>دفترچه‌های کنکور</h2>${link('همهٔ سال‌ها',"go('sources')")}</div><div class="grid">${years.slice(0,4).map(y=>ch('کنکور '+fa(y)+tag(fa(countYear(y))+' سؤال'),`filterBank(-1,-1,${y})`,'card lift pad')).join('')}</div>`;

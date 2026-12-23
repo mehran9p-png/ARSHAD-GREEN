@@ -1,7 +1,7 @@
 /* Taraz reading workspace */
-:root {--bg:#f5f7f6;--ink:#182e30;--muted:#536b6d;--line:#dfe7e5;--soft:#e0f4ed;--accent:#00785c;--rad:18px;--gap:20px;--sh:0 3px 12px #163e3505}
-html.dark {--bg:#101c20;--ink:#f2faf6;--card:#19292e;--muted:#b0c7c4;--line:#334849;--soft:#1b443e;--accent:#76eac3}
-body>header{box-shadow:0 2px 8px #12241d03}
+:root {--bg:#f6f6f6;--ink:#292929;--muted:#666666;--line:#e5e5e5;--soft:#efefef;--accent:#5a5a5a;--rad:18px;--gap:20px;--sh:0 3px 12px #34343405}
+html.dark {--bg:#1a1a1a;--ink:#f8f8f8;--card:#262626;--muted:#c1c1c1;--line:#434343;--soft:#3a3a3a;--accent:#cbcbcb}
+body>header{box-shadow:0 2px 8px #1f1f1f03}
 .top .logo{color:var(--accent);font-weight:900;gap:8px}
 .top nav button{border-radius:10px;font-weight:550;color:var(--muted)}
 .top nav button.on{background:var(--soft);color:var(--accent);border:0;box-shadow:none;font-weight:750}
@@ -14,20 +14,20 @@ body>header{box-shadow:0 2px 8px #12241d03}
 .deskTitle h1{font-size:1.65rem}
 .deskTitle span{color:var(--muted);font-size:.92rem;border-inline-start:1px solid var(--line);padding-inline-start:16px}
 .deskTitle .ghost{margin-inline-start:auto;background:var(--card);color:var(--accent)}
-.landscape{position:relative;background:#e0f4eb url('art/summit.svg') left bottom/auto 100% no-repeat;border-radius:22px;overflow:hidden;isolation:isolate}
-.landCopy{padding:32px clamp(24px,3.2vw,46px);width:55%;color:#103e38}
-.nextLabel{font-size:.95rem;color:#126754;font-weight:650}
+.landscape{position:relative;background:#efefef url('art/summit.svg') left bottom/auto 100% no-repeat;border-radius:22px;overflow:hidden;isolation:isolate}
+.landCopy{padding:32px clamp(24px,3.2vw,46px);width:55%;color:#333333}
+.nextLabel{font-size:.95rem;color:#525252;font-weight:650}
 .landCopy h2{font-size:clamp(1.48rem,2.35vw,2.1rem);line-height:1.5;margin:10px 0}
-.dayCount{font-size:.96rem;color:#335d56;gap:12px;flex-wrap:wrap}
+.dayCount{font-size:.96rem;color:#535353;gap:12px;flex-wrap:wrap}
 .dayCount i{width:4px;height:4px;background:currentColor;border-radius:50%}
 .landCopy .flex{margin-top:23px;gap:12px}
 .landCopy button{min-height:46px;padding:10px 22px;border-radius:12px;font-size:.97rem}
-.landCopy .btn{background:#00795c;color:white;gap:18px}
-.sheetLink{background:#ffffffbd;color:#085a47;border:1px solid #badccf;font-weight:650}
-.dark .landscape{background-color:#143933;background-blend-mode:luminosity}
-.dark .landscape:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#07282333,#143933 61%);z-index:-1}
-.dark .landCopy :is(h2,.dayCount,.nextLabel){color:#edfff8}
-.dark .sheetLink{background:#15312c;color:#ddfff0;border-color:#397863}
+.landCopy .btn{background:#5a5a5a;color:white;gap:18px}
+.sheetLink{background:#ffffffbd;color:#454545;border:1px solid #d3d3d3;font-weight:650}
+.dark .landscape{background-color:#303030;background-blend-mode:luminosity}
+.dark .landscape:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#20202033,#303030 61%);z-index:-1}
+.dark .landCopy :is(h2,.dayCount,.nextLabel){color:#fafafa}
+.dark .sheetLink{background:#2a2a2a;color:#f6f6f6;border-color:#676767}
 .dashGrid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:var(--gap);margin-top:var(--gap);align-items:start}
 .sideTrack{display:grid;gap:16px}
 .dashGrid .card{margin:0;border:1px solid var(--line);box-shadow:var(--sh)}
@@ -48,7 +48,7 @@ body>header{box-shadow:0 2px 8px #12241d03}
 .weeklyBars .now>div{background:var(--soft);box-shadow:inset 0 -3px var(--accent)}
 .weeklyBars .now small{padding:1px 6px}
 .formulaDoor{display:flex;align-items:center;text-align:start;justify-content:start;gap:14px;padding:18px 22px;white-space:normal;color:var(--ink)}
-.formulaDoor span{width:46px;aspect-ratio:1;display:grid;place-items:center;background:#fff1d8;color:#9e5d14;border-radius:13px}
+.formulaDoor span{width:46px;aspect-ratio:1;display:grid;place-items:center;background:#f2f2f2;color:#656565;border-radius:13px}
 .formulaDoor b,.formulaDoor small{display:block}
 .formulaDoor b{font-size:1rem}
 .formulaDoor>svg{margin-inline-start:auto;color:var(--accent)}
@@ -56,7 +56,7 @@ body>header{box-shadow:0 2px 8px #12241d03}
 .setupBrand{color:var(--accent);font-size:1.14rem;font-weight:750}
 dialog.intro{padding:30px;border-radius:20px;border:1px solid var(--line)}
 dialog.intro .btn{width:100%;margin-top:24px}
-dialog.intro::backdrop{background:#05281e66;backdrop-filter:blur(3px)}
+dialog.intro::backdrop{background:#1f1f1f66;backdrop-filter:blur(3px)}
 /* Reference library and lesson cards */
 .finder{display:flex;gap:14px;padding:12px;margin-block:20px}
 .finder label{flex:1;min-width:0;color:var(--muted);padding-inline:10px}
@@ -129,7 +129,7 @@ dialog.intro::backdrop{background:#05281e66;backdrop-filter:blur(3px)}
 }
 @media(max-width:560px){
  .landscape{background-size:auto 155px;border-radius:18px}
- .dark .landscape:before{background:linear-gradient(0deg,#0b392d55 0,#143933 154px)}
+ .dark .landscape:before{background:linear-gradient(0deg,#2d2d2d55 0,#303030 154px)}
  .landCopy{width:100%;padding:20px 18px 156px}
  .landCopy h2{font-size:1.38rem;margin:7px 0}
  .dayCount,.nextLabel{font-size:.84rem;gap:8px}

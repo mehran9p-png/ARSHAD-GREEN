@@ -28,9 +28,9 @@ button,summary,.memoryTag,.restore{min-height:40px;min-width:40px}
 @media(max-width:320px){.landCopy{width:100%;padding:15px 9px 95px}.landCopy button{max-width:100%;padding-inline:5px}.dashGrid,.sideTrack,.dashGrid .mainTrack,.dashGrid .weekBox{min-width:0;grid-template-columns:minmax(0,1fr)}.deskTitle{flex-wrap:wrap}.formulaDoor,.dashGrid .routePanel,.dashGrid .weekBox{padding:10px}.formulaDoor span,.formulaDoor>svg{display:none}.top nav button{white-space:normal;font-size:9px;padding-inline:0;min-width:0}.top nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}.deskTitle .ghost{margin:0}.landscape{background-size:100% auto}.landCopy h2{font-size:1rem}.dayCount{font-size:.75rem}.futurePlan{overflow-wrap:anywhere}}
 
 #root .eqHead{background:var(--soft);color:var(--ink)}
-html:not(.dark){--accent:#00614f}
-html:not(.dark) .nextLabel,html:not(.dark) .dayCount{color:#123d34}
-html:not(.dark) .landCopy .btn{background:#00604d}
+html:not(.dark){--accent:#494949}
+html:not(.dark) .nextLabel,html:not(.dark) .dayCount{color:#323232}
+html:not(.dark) .landCopy .btn{background:#484848}
 #root .firstWords bdi,#root .firstWords strong,#root .wordDef bdi,#root .wordDef strong{color:var(--ink)}
 
 /* Preserve a readable lower bound even at the 0.78 inline fit limit. */

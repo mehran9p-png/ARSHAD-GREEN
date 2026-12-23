@@ -1,6 +1,6 @@
 'use strict';
 const $=s=>document.querySelector(s), root=$('#root'),modal=$('#modal'),fa=n=>String(n).replace(/[0-9]/g,x=>'۰۱۲۳۴۵۶۷۸۹'[+x]),pct=(n,d)=>fa(d?Math.round(100*n/d):0)+'٪',esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),norm=s=>String(s).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replaceAll('ي','ی').replaceAll('ك','ک').replace(/[‌ ]/g,'').toLowerCase();
-const S=config.subjects.map(s=>s.title),order=[5,6,7,4,2,3,1,0],coef=config.subjects.map(s=>s.weight),colors=['#a24dbe','#36846d','#3466cd','#d15f83','#da8129','#7253e2','#058c86','#4072d5'],years=config.years.map(x=>x.year).reverse(),byId=Object.fromEntries(Q.map(q=>[q.id,q])),key='taraz-finance-v1',today=()=>new Date().toLocaleDateString('sv-SE'),D=86400000;
+const S=config.subjects.map(s=>s.title),order=[5,6,7,4,2,3,1,0],coef=config.subjects.map(s=>s.weight),colors=['#484848','#777777','#414141','#626262','#555555','#373737','#696969','#585858'],years=config.years.map(x=>x.year).reverse(),byId=Object.fromEntries(Q.map(q=>[q.id,q])),key='taraz-finance-v1',today=()=>new Date().toLocaleDateString('sv-SE'),D=86400000;
 const paths={formulas:'M19 6V4H5L13 12L5 20H19V18',calendar:'M4 5H20V21H4ZM4 10H20M8 3V7M16 3V7M8 14H9M12 14H13M8 17H9',search:'M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10M15 15L21 21',home:'M3 10 12 3 21 10V21H15V14H9V21H3Z',book:'M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21',bank:'M3 5Q12 1 21 5V8Q12 12 3 8ZM3 8V13Q12 17 21 13V8M3 13V18Q12 23 21 18V13',exam:'M8 5H5V22H19V5H16M8 3H16V7H8ZM8 14L11 17L16 11',review:'M4 10A8.5 8.5 0 1 1 5 17M4 4V10H10M12 8V13L15 15',chart:'M4 19V12M10 19V6M16 19V10M22 19V3',moon:'M20 15A9 9 0 0 1 9 3A9.1 9.1 0 1 0 20 15Z',sun:'M16 12A4 4 0 1 1 8 12A4 4 0 1 1 16 12M12 2V4M2 12H4M20 12H22M12 20V22M5 5L6 6M18 18L19 19M5 19L6 18M18 6L19 5',arrow:'M20 12H4M11 5L4 12L11 19',back:'M4 12H20M13 5L20 12L13 19',mark:'M6 3H18V21L12 17L6 21Z',check:'M4 13L9 18L20 6',note:'M5 20L9 19L21 7L17 3L5 15ZM14 6L18 10',zoom:'M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10M15 15L21 21M7 10H13M10 7V13',close:'M5 5L19 19M5 19L19 5',star:'M12 2L15 9L22 10L17 15L18 22L12 18L6 22L7 15L2 10L9 9Z',target:'M21 12A9 9 0 1 1 12 3M17 12A5 5 0 1 1 12 7M12 12L21 3M17 3V7H21',0:'M2 5H13M8 2V5M11 5Q10 13 3 16M5 9Q7 13 11 15M12 21L17 9L22 21M14 17H20',1:'M3 21H21M5 21V12Q5 9 12 4Q19 9 19 12V21M12 4V2M10 21V16Q12 12 14 16V21M3 12H21',2:'M3 18V5M3 18H22M6 14L10 8L14 12L21 4M16 4H21V9',3:'M9 3H15V8H9ZM12 8V12M5 16V12H19V16M2 16H8V21H2ZM16 16H22V21H16Z',4:'M2 9L12 3L22 9ZM5 12V18M12 12V18M19 12V18M2 21H22',5:'M3 21H21M5 17V12M11 17V9M17 17V6M3 8L10 5L19 2',6:'M10 3A9 9 0 1 0 21 14H10ZM14 2V10H22Q21 3 14 2Z',7:'M5 2H19V22H5ZM8 6H16M8 11H9M12 11H13M16 11H16.1M8 15H9M12 15H13M16 15V19M8 19H9M12 19H13'};
 function ic(k,n=19,fill=false){return `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="${fill?'currentColor':'none'}" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[k]}"/></svg>`}
 let u,storageOK=true;
@@ -18,14 +18,14 @@ function tools(){
  document.body.dataset.sim=String(!!u.exam?.simulation);
  const active=$('#tools').contains(document.activeElement)?document.activeElement.getAttribute('aria-label'):null;
  document.documentElement.classList.toggle('dark',u.dark);
- $('meta[name="theme-color"]').content=u.dark?'#101220':'#066961';
+ $('meta[name="theme-color"]').content=u.dark?'#191919':'#ffffff';
  $('#tools').innerHTML=`<button class="chip" onclick="go('stats')">${ic('chart',16)} کارنامه</button><button class="icon" title="نشان‌شده‌ها" aria-label="نشان‌شده‌ها" onclick="filterBank(-1,-1,0,'star')">${ic('mark')}</button><button class="icon" title="تغییر پوسته" aria-label="تغییر پوسته" onclick="delete u.autoTheme;u.dark=!u.dark;save()">${ic(u.dark?'sun':'moon')}</button>`
  if(active)$('#tools [aria-label="'+active+'"]')?.focus({preventScroll:true});
 }
 const ch=(txt,fn,cl='ghost')=>`<button class="${cl}" onclick="${fn}">${txt}</button>`, btn=(txt,fn)=>ch(txt,fn,'btn'),link=(txt,fn)=>ch(txt,fn,'link'),tag=t=>`<span class="tag">${t}</span>`,head=(title,desc='',extra='')=>`<div class="row heading wraps"><div><h1>${title}</h1><div class="sub">${desc}</div></div>${extra}</div>`,bar=(x,y)=>`<div class="bar"><i style="width:${y?100*x/y:0}%"></i></div>`,sym=s=>`<span class="sym" style="--c:${colors[s]}">${ic(s,25)}</span>`,empty=t=>`<div class="empty card">${t}</div>`,sum=a=>a.reduce((x,y)=>x+y,0),shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const cards=L.flatMap((ls,s)=>ls.flatMap((a,b)=>[0,1].map(i=>({s,b,i,id:[s,b,i].join('-'),title:a[1+2*i],body:a[2+2*i]})))),topics=(s,b=-1)=>Q.filter(q=>q.s==s&&(b<0||q.b==b)),countRead=(s,b=-1)=>cards.filter(c=>c.s==s&&(b<0||c.b==b)&&u.read[c.id]).length,due=()=>cards.filter(c=>u.cards[c.id]?.date<calendarStart(1));
 u=loadProgress();
-deviceTheme?.addEventListener?.('change',event=>{if(u.autoTheme){u.dark=event.matches;tools()}});
+
 
 const navs=[['home','خانه'],['book','درسنامه'],['formulas','فرمول‌ها'],['bank','بانک سؤال'],['exam','آزمون'],['review','مرور']];
 let page='';
@@ -54,7 +54,11 @@ page=name;
  try{root.innerHTML=views[name](...a);if(name==="unit"&&root.querySelector(".unitBody"))root.insertAdjacentHTML("afterbegin",courseNav(u.last[0],u.unit));enhance();readerView(name,a);if(name==='test'&&u.exam){clock();watchQuestion()}if(name==='exam'&&$('#ey'))available()}catch(e){console.error(e);root.innerHTML=empty('این صفحه در دسترس نیست. '+link('تلاش دوباره','render()')+' '+link('خانه',"go('home')"))}
  if(u.exam&&name!=='test')root.insertAdjacentHTML('afterbegin',`<div class="row flat" style="margin-bottom:14px">آزمونت هنوز در جریان است. ${link('ادامهٔ آزمون',"go('test')")}</div>`)
 }
-window.onhashchange=()=>{render();window.scrollTo(0,0);if(!modal.open)root.focus({preventScroll:true})};
+window.onhashchange=()=>{render();
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&page!=='test'){
+  root.animate([{opacity:.55,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:210,easing:'ease-out'});
+ }
+ window.scrollTo(0,0);if(!modal.open)root.focus({preventScroll:true})};
 function pop(html,cls=''){modal.className=cls;modal.innerHTML=html;modal.setAttribute('aria-label',modal.querySelector('h2,h3')?.textContent||(cls==='viewer'?'نمایش بزرگ تصویر':'جزئیات'));if(!modal.open)modal.showModal();modal.querySelectorAll('.icon').forEach(el=>el.setAttribute('aria-label',({'＋':'بزرگ‌نمایی','−':'کوچک‌نمایی'}[el.textContent]||'بستن')))}
 modal.onclick=e=>{if(e.target===modal)modal.classList.contains('intro')?dismissIntro():modal.close()};
 const closeBtn=ch(ic('close'),"modal.close()",'icon');

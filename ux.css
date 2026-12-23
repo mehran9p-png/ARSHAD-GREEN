@@ -1,6 +1,6 @@
 /* Shared surfaces, type and spacing. Vazirmatn is bundled with the application. */
-:root{--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:20px;--s6:24px;--s8:32px;--small:.82rem;--base:.96rem;--title:clamp(1.35rem,2.2vw,1.85rem);--bg:#f4f7f6;--ink:#122f31;--muted:#496361;--line:#d6e3df;--card:#fff;--soft:#e4f4ee;--accent:#066961;--sh:0 2px 4px #0a282406,0 8px 28px #0a282403;--rad:18px;--gap:var(--s5);--focus:#1751ad;scroll-padding-block:95px}
-html.dark{--bg:#081918;--card:#102927;--soft:#18413d;--line:#2e4d4a;--ink:#edfaf6;--muted:#b4cfca;--accent:#83edd4;--focus:#ffda7a}
+:root{--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:20px;--s6:24px;--s8:32px;--small:.82rem;--base:.96rem;--title:clamp(1.35rem,2.2vw,1.85rem);--bg:#f6f6f6;--ink:#292929;--muted:#5d5d5d;--line:#e0e0e0;--card:#ffffff;--soft:#f0f0f0;--accent:#515151;--sh:0 2px 4px #21212106,0 8px 28px #21212103;--rad:18px;--gap:var(--s5);--focus:#4d4d4d;scroll-padding-block:95px}
+html.dark{--bg:#151515;--card:#232323;--soft:#373737;--line:#464646;--ink:#f7f7f7;--muted:#c8c8c8;--accent:#d2d2d2;--focus:#d9d9d9}
 body,header,.card{background-image:none}body{font-size:var(--base);line-height:1.85}h1{font-size:var(--title);font-weight:850}h2{font-size:1.18rem}h3{font-size:1.04rem}
 small,.sub{font-size:var(--small)}.card{box-shadow:var(--sh)}
 .top{height:70px}.logo{letter-spacing:0}.logo svg{width:33px}nav button{gap:9px}
@@ -10,14 +10,14 @@ small,.sub{font-size:var(--small)}.card{box-shadow:var(--sh)}
 #root:focus{outline:none}button,a,summary,select,input{scroll-margin-block:24px}
 .heading{gap:var(--s2);margin-block-end:var(--s5)}.heading h1{margin-bottom:4px}
 :is(.card,.row,.flex,.quick,.dash,.test,.courseList,.courseBody,.dueLinks)>*{min-width:0}
-.dayHero{background:#044947;position:relative;isolation:isolate;overflow:hidden;color:#fff;border-radius:var(--rad);display:flex;align-items:center;justify-content:space-between;padding:var(--s5) clamp(16px,3vw,42px);gap:var(--s2)}
-.dayHero:before{content:'';position:absolute;inset:0;z-index:-1;background:repeating-radial-gradient(ellipse at 10% 125%,transparent 0 15px,#92ecd214 16px,transparent 17px),linear-gradient(115deg,#0b7867,transparent 70%);mask-image:linear-gradient(90deg,#000,transparent 85%)}
+.dayHero{background:#393939;position:relative;isolation:isolate;overflow:hidden;color:#ffffff;border-radius:var(--rad);display:flex;align-items:center;justify-content:space-between;padding:var(--s5) clamp(16px,3vw,42px);gap:var(--s2)}
+.dayHero:before{content:'';position:absolute;inset:0;z-index:-1;background:repeating-radial-gradient(ellipse at 10% 125%,transparent 0 15px,#d5d5d514 16px,transparent 17px),linear-gradient(115deg,#5d5d5d,transparent 70%);mask-image:linear-gradient(90deg,#000000,transparent 85%)}
 .dayHero h1{margin:10px 0 0;font-size:clamp(1.38rem,2.1vw,1.9rem)}
-.dayHero small,.dayHero p{color:#cef3e9}.dayHero p{font-size:.94rem}
-.dayHero .btn{background:#ffda8b;color:#123432;margin-top:var(--s4);padding-inline:22px}
+.dayHero small,.dayHero p{color:#e9e9e9}.dayHero p{font-size:.94rem}
+.dayHero .btn{background:#dbdbdb;color:#2c2c2c;margin-top:var(--s4);padding-inline:22px}
 .dial{flex:none;position:relative;width:clamp(145px,15vw,196px);aspect-ratio:1}
 .dial svg{display:block;width:100%}.dial>div{position:absolute;inset:0;display:grid;align-content:center;text-align:center;line-height:1.4}
-.dial b{font-size:2.5rem;font-weight:800}.dial span{font-size:.84rem;color:#c0f0e5}
+.dial b{font-size:2.5rem;font-weight:800}.dial span{font-size:.84rem;color:#e4e4e4}
 .dayStats{display:grid;align-content:center;padding:var(--s5);gap:var(--s3)}.streak{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap;color:var(--green);background:var(--soft);padding:var(--s3);border-radius:13px}
 .streak small{margin-inline-start:auto}.dueLinks{display:flex;flex-wrap:wrap;gap:var(--s3)}.dueLinks button{flex:auto;justify-content:space-between;gap:4px;font-size:14px}.dueLinks b{background:var(--soft);border-radius:8px;min-width:30px;padding:3px}
 .courseList{gap:var(--s4)}
@@ -35,7 +35,7 @@ small,.sub{font-size:var(--small)}.card{box-shadow:var(--sh)}
 :is(.studyGuide,.financeGuide) figure{background:var(--bg);color:var(--ink);border-radius:16px;border:1px solid var(--line);overflow:hidden}
 .unitBody figure.uxDiagram{padding:0;max-width:670px;margin:16px auto 25px}
 .uxDiagram>.row{padding:6px 14px;background:var(--soft);gap:4px}.uxDiagram button.link{font-size:.82rem}
-.unitBody figure.uxDiagram>img{display:block;background:#f7fbfa;margin:auto;width:100%;height:auto;max-width:600px;border:0;border-radius:0}
+.unitBody figure.uxDiagram>img{display:block;background:#fafafa;margin:auto;width:100%;height:auto;max-width:600px;border:0;border-radius:0}
 .unitBody figure figcaption{display:block;padding:14px var(--s4);text-align:right;font-size:.91rem;line-height:2;color:var(--ink);background:var(--bg);margin:0}
 .unitBody figcaption>strong{display:block;color:var(--accent);font-size:.92rem}.expandFig{display:block;cursor:zoom-in;width:100%}
 .diagramRef{border-inline-start:3px solid var(--accent);padding-inline-start:12px}.diagramRef button{font-size:inherit}
@@ -49,7 +49,7 @@ small,.sub{font-size:var(--small)}.card{box-shadow:var(--sh)}
 body.timed *,body.timed *::before,body.timed *::after,body.timed dialog::backdrop,body.timed details::details-content{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 @media(min-width:1120px){body{padding-right:0}header nav{position:static;flex-direction:row;align-items:center;padding:0;height:auto;width:auto;border:none}.top .logo{position:static}.top:before{display:none}}
 @media(max-width:960px){.courseList{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:790px){.top{height:62px}header nav{border-radius:0;left:0;right:0;bottom:0;width:100%;margin:auto;background:var(--card);border:0;border-top:1px solid var(--line);box-shadow:0 -4px 16px #082e2809;padding:6px 5px max(6px,env(safe-area-inset-bottom))}header nav button{gap:2px;min-width:0!important}.today{gap:12px}.dayHero{min-height:185px}.dayStats{gap:5px;padding:12px 16px}.streak{padding:8px 10px}.dayStats h2{font-size:1rem}
+@media(max-width:790px){.top{height:62px}header nav{border-radius:0;left:0;right:0;bottom:0;width:100%;margin:auto;background:var(--card);border:0;border-top:1px solid var(--line);box-shadow:0 -4px 16px #25252509;padding:6px 5px max(6px,env(safe-area-inset-bottom))}header nav button{gap:2px;min-width:0!important}.today{gap:12px}.dayHero{min-height:185px}.dayStats{gap:5px;padding:12px 16px}.streak{padding:8px 10px}.dayStats h2{font-size:1rem}
 .test section.stack>.row:first-child{gap:6px;display:grid;grid-template-columns:1fr auto}.test section.stack>.row:first-child .flex{gap:6px}.test section.stack>.row:first-child .sub{flex-basis:100%}
 #paper .row,#paper .link,#paper .sub,#paper small{font-size:.8rem}
 .courseSwitch summary{font-size:.82rem}.heading{margin-bottom:10px}

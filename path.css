@@ -12,14 +12,14 @@
 .weekPlot b{font-size:.9rem}
 .weekPlot>div>div{margin:5px auto;display:flex;align-items:flex-end;height:52px;width:min(20px,85%);background:var(--line);border-radius:6px}
 .weekPlot i{display:block;width:100%;background:var(--accent);border-radius:6px}
-.weekPlot>div:first-child i{background:#c18b29}
+.weekPlot>div:first-child i{background:#8e8e8e}
 .weekPlot small{font-size:.73rem}
 body[data-page=session] .split.test{display:block}
 body[data-page=session] #root{max-width:850px}
 .pathLabel{margin:0 0 15px}
 .stepActions{padding-block:12px}
 .memoryTag{display:flex;gap:8px;align-items:center;cursor:pointer;color:var(--accent);margin-top:12px;font-size:.88rem;min-height:44px}
-.memoryTag input[type=checkbox]{margin:0;width:20px;height:20px;flex:none;accent-color:#066961}
+.memoryTag input[type=checkbox]{margin:0;width:20px;height:20px;flex:none;accent-color:#515151}
 .quick:has(>button:nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:790px){.quick:has(>button:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:290px){.quick:has(>button:nth-child(4)){grid-template-columns:minmax(0,1fr)}}
